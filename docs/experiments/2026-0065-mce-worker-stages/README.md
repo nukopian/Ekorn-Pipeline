@@ -147,7 +147,19 @@ one value, starting and ending 4 workers, takes 11 ms.
      23 of `t/in_workers.t`'s 26, in a test whose block dies while
      other workers are busy.
    Each fix moved the failure on; the last run's are flaky, not the
-   same twice. The cause under them all is the clone's teardown, which
+   same twice.
+
+   Then the pool set `posix_exit => 1`, as DBIx-Squirrel's session
+   asked, and loaded `threads` on Windows, so that MCE::Child ends a
+   worker there with `threads->exit` (fbd7de4, run 46175808412). A
+   test makes an object before the run whose `DESTROY` logs the
+   process destroying it. On Linux, no worker destroyed it, and the
+   parent did, once. On Windows, on both Perls, each of the three
+   workers destroyed it as it left (pids -4960, -7092 and -7108), and
+   the parent a fourth time; 5.36 then ended with status 5, and 5.42
+   hung until the job's ten minutes ran out. So `threads->exit` doesn't
+   spare the clone its teardown: on Windows, a worker destroys its copy
+   of everything the parent held, a database handle included. The cause under them all is the clone's teardown, which
    a stage can't reach: it's in everything the program holds. `once_per`
    passed all 11 on Windows, and `t/after.t` and most of
    `t/in_workers.t` passed in some runs.
@@ -159,7 +171,8 @@ one value, starting and ending 4 workers, takes 11 ms.
   the program holds. The ways on: start the workers before any run, so
   less is cloned (against D1, and the test harness is still cloned);
   load `threads`, which MCE::Child's exit uses on Windows if it's
-  loaded, and see whether that skips the teardown; start workers on
+  loaded, and see whether that skips the teardown (tried, and it
+  doesn't: finding 6); start workers on
   Windows as new perls, not clones, which takes closures away from the
   block there; or say Windows isn't supported for these stages, and
   point Windows users to 2026-0064's stages for I/O.
