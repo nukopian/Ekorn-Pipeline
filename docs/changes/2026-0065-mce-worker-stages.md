@@ -330,3 +330,23 @@ job green, and this item leaves the roadmap.
   what a fresh perl runs; and `::Wire`, the framing and the finding of
   functions by name both sides share. Nothing it does changed: the
   prototype's sixteen tests pass as they were, on Perl 5.36 and 5.44.
+- **Code references, 2026-11-28** (Ekorn-Pipeline-Workers
+  0204cc0cb8ca04e1021d16171666a52d37d70939): D7, as amended.
+- **Steps 2 to 4, 2026-11-28** (Ekorn-Pipeline-Workers
+  b2c1162d968adfe86ff504cbf1eaf314b1632cee). `t/20-promises.t` tries the
+  stages beside `take_last` and `batch`, after a split, with stops and
+  errors, read every way; `t/30-once-per.t` brings back the prototypes'
+  `once_per` tests and every argument check, and found
+  `in_workers(undef, ...)` warning before it croaked, its window's
+  default made from `$n` before `$n` was checked: fixed. Coverage
+  measures the workers too, through `PERL5OPT`, for which the pool now
+  loads a worker's module in its `-e` code; its floors are below 100%
+  (statement 95, branch 80, condition 70, subroutine 98, pod 100), as
+  what's left is what the system must fail for and what only Windows
+  takes, and a killed worker writes no coverage. The tarball, built from
+  Iain's `perl-*@ekorn-pipeline-workers` libraries, holds every test
+  once they're committed, as Minilla gathers files from git, and all its
+  tests pass, the five release tests among them. Iain had `TODO.md`
+  removed, the next steps being this plan.
+- **Left:** branch protection on `main`, Iain's; a wash-up; and the
+  first release, which Iain agrees.

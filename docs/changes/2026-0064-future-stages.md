@@ -181,3 +181,16 @@ job green, and this item leaves the roadmap.
   Ekorn-Pipeline-Futures a18d7f3c7549b9c98bcaa263ed9556d492e972d3,
   with a test of a Future no one makes ready. Its first CI run, on
   877b94b, passed every job, Windows included (run 46184128401).
+- **Steps 2 to 4, 2026-11-28** (Ekorn-Pipeline-Futures
+  352570cc4a6c99a628aa8b5822ae5007ba0734f2). Coverage with floors at
+  100% on every criterion, in CI, which took four more tests, among
+  them a failure met in the flush, whose results are lost with the run,
+  as any flush's are (2026-0061), which the POD now says. The tarball
+  built and read: `scripts/` left out; Minilla's spelling test failed on
+  "roadmap" while `minil dist` still exited 0, so the same check now
+  runs in CI; and, built from Iain's new
+  `perl-*@ekorn-pipeline-futures` libraries, all five release tests run
+  and pass. The tests pass on all five Perls with none skipped. Iain had
+  `TODO.md` removed, the next steps being this plan.
+- **Left:** branch protection on `main`, Iain's; a wash-up; and the
+  first release, which Iain agrees.
