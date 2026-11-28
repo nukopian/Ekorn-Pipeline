@@ -284,6 +284,22 @@ These are for the task in `TODO.md`, and then Iain; none is decided.
 - Would a way for a stage to act between inputs (finding 5) drain
   `once_per`'s backlog, and serve stages by time too?
 
+Those above were 2026-0060's brief, and its record answers them. These
+are for the worker stages themselves, for 2026-0059's design:
+
+- **Setting up each worker** (Iain, 2026-11-28). Nothing runs once in
+  a worker after it's forked, so a block needing a connection, such as
+  a database handle, which mustn't cross a fork, makes its own: with
+  `state $dbh = DBI->connect(...)` in the block, it connects once a
+  worker, but the block has to know that, the connection's made only
+  as the first value arrives, a failure is that value's error, and
+  nothing closes it as the worker leaves by `POSIX::_exit`. Should the
+  stages take an `init` option, run once in each worker after the
+  fork, whose results the block is given, and perhaps a `done` run as
+  the worker leaves? What's a failed `init`: the run's error, or the
+  worker's, with the pool forking another? And does `once_per` share
+  it, as it shares the pool?
+
 ## where-values-came-from/: the design for roadmap 2026-0060
 
 The design the task in `TODO.md` asked for, prototyped. Its record,
