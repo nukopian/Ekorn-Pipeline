@@ -3,7 +3,7 @@
 What Ekorn-Pipeline means to do, and why. [Changes](Changes) says what
 each release did, and the [README](README.md) what it is now.
 
-Last id: 2026-0063.
+Last id: 2026-0065.
 
 Items come in four groups:
 
@@ -57,25 +57,6 @@ An idea is a numbered heading, the date it was added, its size, and a
 line or two on what and why. Each is kept, promoted to Later or Next
 with its id, or dropped, as Iain decides.
 
-### 2026-0059. Stages that run each value in worker processes
-
-Added 2026-11-27. **Size:** L (5), and likely to be split once
-designed.
-
-Stages that run a caller's block for each value in a pool of forked
-workers, so that a caller can make a function's slow work concurrent,
-beside the call, with nothing of the function's changed:
-`in_workers($n, sub { ... })`, giving results in the order the values
-came; `in_workers_any`, giving them as they finish; and
-`once_per($key, $n, sub { ... })`, running the block once per key and
-joining each value with its key's results. Core Perl only, so its own
-distribution, built on Ekorn's protocols, as 2026-0043 and 2026-0045
-were meant to be. Prototyped, with tests and measurements, on the
-branch `experiment/2026-0059-worker-stages`, whose
-`docs/experiments/2026-0059-worker-stages/README.md` says what was
-found. With 2026-0060, in v0.5.0, they say where each result came
-from, so the stages after them see the right `result_original`.
-
 ### 2026-0061. A stage given the chance to act between its inputs
 
 Added 2026-11-27. **Size:** M (3).
@@ -89,3 +70,32 @@ inputs, and again as its input runs out, before its flush. Out of
 2026-0060's D18, with DBIx-Squirrel's two conditions: something a
 stage declares, so a feed's push of nothing still runs nothing for
 other stages, and the error's message kept.
+
+### 2026-0064. Stages that wait on Futures, for concurrent I/O
+
+Added 2026-11-28. **Size:** L (5). Split from 2026-0059, whose stages
+forked their workers, which Windows can't do as Unix does.
+
+A stage whose block returns a Future, such as an `async sub` made with
+Future::AsyncAwait, keeping up to `$n` in flight and passing their
+results on in the order the values came, or as they finish, while it
+drives an event loop: many requests at once, in one process, for
+pages, REST calls and asynchronous database drivers. Its own
+distribution, on Ekorn's protocols; the run stays synchronous. Which
+loop it drives, and how a caller names one, are its first questions.
+It holds values back, so says where each came from (2026-0060), and
+would give results as they're ready with 2026-0061.
+
+### 2026-0065. Stages that run each value in an MCE worker
+
+Added 2026-11-28. **Size:** M (3). Split from 2026-0059.
+
+`in_workers`, `in_workers_any` and `once_per`, as 2026-0059 had them,
+on MCE's workers and channels in place of `fork` and pipes, so they
+run on Windows too: for blocking libraries, such as the DBI, and work
+for the CPU. Its own distribution, needing MCE. The prototype on
+`experiment/2026-0059-worker-stages` has the design to keep: order,
+the window, stops and errors crossing back, the block's context, and
+where each result came from; its README says what was found, and asks
+how each worker is set up, which MCE's `user_begin` and `user_end`
+may answer.
