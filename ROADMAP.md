@@ -41,20 +41,7 @@ dropped is deleted, and the commit that drops it names its id.
 
 ## Now
 
-### 2026-0063. The README, for readers who know transducers or streams
-
-Added 2026-11-28. **Size:** XS (1). Started 2026-11-28: see its
-[record](docs/changes/2026-0063-transducers-and-streams.md).
-
-A short section in the README, after When to use something else, for
-readers who know Clojure's transducers, Java's streams or Rust's
-iterators: the idea is theirs, stages apart from where values come
-from, one value at a time, stopping early; and three things differ:
-stages may have side effects, a stop is thrown, and there's no
-parallel mode or sorting stage. It names no paradigm in the pitch,
-which stays the problem it solves. Done when the section is in
-`README.pod` and `README.md`, `xt/` passes, and DBIx-Squirrel has a
-message saying so.
+Nothing yet.
 
 ## Next
 

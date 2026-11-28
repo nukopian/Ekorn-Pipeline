@@ -1,6 +1,6 @@
 # 2026-0063. The README, for readers who know transducers or streams
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: a short README section, not the pitch.
 D2 settled: DBIx-Squirrel told by a message, its README its own call.
@@ -8,7 +8,9 @@ D2 settled: DBIx-Squirrel told by a message, its README its own call.
 **Origin:** roadmap, added 2026-11-28, from a question in the chat:
 are the two packages examples of functional programming?
 
-**Started:** 2026-11-28
+**Started:** 2026-11-28, in 33dd4c28123b30cd7849e2e24a5cd78b6fa1ae0c
+
+**Finished:** 2026-11-28
 
 ## Background
 
@@ -59,3 +61,12 @@ sentence, and learn early the three places Ekorn differs.
 passes, and DBIx-Squirrel's `TODO.md` has the message.
 
 ## What happened
+
+- **Outcome:** each part of Done when is met. The section is in
+  `README.pod` and `README.md`, two paragraphs: what's the same, and
+  the three things that differ. `yath test -L` passes, `xt/` with it.
+  DBIx-Squirrel's `TODO.md` has the message.
+- **Changes from the plan:** none.
+- **A point checked as it was written:** `Stop` throws, through
+  `Ekorn::Pipeline::Stop->throw`, with `die`, so a sub a stage calls
+  can stop the run, as the section says.

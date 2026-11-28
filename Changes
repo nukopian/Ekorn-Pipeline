@@ -2,6 +2,12 @@ Revision history for Ekorn-Pipeline
 
 Unreleased
 
+    The README places stages beside transducers and streams.
+
+    - The README has a section for readers who know Clojure's
+      transducers, Java's streams or Rust's iterators: what's the same,
+      and the three things that differ (roadmap 2026-0063).
+
 v0.5.0 2026-11-27
 
     Stages that hold values back say where what they give came from.

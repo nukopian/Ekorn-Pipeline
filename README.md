@@ -658,6 +658,22 @@ sort, as a database can with `ORDER BY`, let it.
 - **Concurrency.** A pipeline runs in the calling thread, one
 value at a time, and a stage that blocks blocks the run.
 
+## If you know transducers or streams
+
+The idea is the one behind Clojure's transducers: stages say what's
+done to each value, apart from where the values come from, so the same
+stages serve a list, a file, a web API or, in DBIx::Squirrel, a
+database's rows. As with Java's streams or Rust's iterators, values go
+through one at a time, and a run that stops early reads no further.
+
+Three things differ. A stage may have side effects: nothing checks
+that it's pure, and taps such as `peek` are there for them. A stage
+stops the run by throwing a stop, with `Stop`, not by returning a
+marked value, so a sub it calls can stop the run too. And there's no
+parallel mode or sorting stage: a pipeline runs in the calling thread,
+and a sort is a `collect` that waits for every value, as
+["When to use something else"](#when-to-use-something-else) says.
+
 ## Where it came from
 
 The pipeline began in
