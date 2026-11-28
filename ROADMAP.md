@@ -105,4 +105,11 @@ for the CPU. Its own distribution, needing MCE. The prototype on
 the window, stops and errors crossing back, the block's context, and
 where each result came from; its README says what was found, and asks
 how each worker is set up, which MCE's `user_begin` and `user_end`
-may answer.
+may answer. DBIx-Squirrel's rows cross to workers, its session says,
+given the class its `results` make; [its
+record](docs/changes/2026-0065-mce-worker-stages.md) has that, and the
+questions.
+
+**Decisions:** D1 to D6 open: when workers start; setting each up;
+whether they outlive a run; database handles; proving it on Windows;
+where it lives.
