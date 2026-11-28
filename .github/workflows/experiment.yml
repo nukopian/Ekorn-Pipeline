@@ -1,0 +1,43 @@
+name: experiment
+
+# A prototype's tests, on its own branch only, on Linux and on Windows,
+# which can't be tried on Iain's Mac (2026-0065's D5). Never on develop
+# or main: the prototypes live under docs/experiments/, which the
+# distribution leaves out, with their own modules from CPAN.
+on:
+  push:
+    branches: ["experiment/2026-0065-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  # Strawberry Perl on Windows, as test.yml's Windows jobs have it, and
+  # for the same reasons. Each prove is given a time, as a pool that
+  # can't end would otherwise hang the job for hours.
+  workers:
+    name: workers, perl ${{ matrix.perl }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+        perl: ["5.36", "5.42"]
+    steps:
+      - name: LF as it is
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shogo82148/actions-setup-perl@eebc5c886de14ebbfcd2493d49a12007d2c30477 # v1.44.5
+        with:
+          perl-version: ${{ matrix.perl }}
+          distribution: ${{ startsWith(matrix.os, 'windows') && 'strawberry' || 'default' }}
+          install-modules-with: cpanm
+          install-modules: |
+            MCE
+      - name: prove
+        timeout-minutes: 10
+        run: prove -v -l -Idocs/experiments/2026-0065-mce-worker-stages/lib docs/experiments/2026-0065-mce-worker-stages/t
+      - name: probe
+        timeout-minutes: 5
+        run: perl -Ilib -Idocs/experiments/2026-0065-mce-worker-stages/lib docs/experiments/2026-0065-mce-worker-stages/probe.pl
