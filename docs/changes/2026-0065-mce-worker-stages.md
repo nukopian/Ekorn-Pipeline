@@ -1,15 +1,18 @@
 # 2026-0065. Stages that run each value in a worker process
 
-**Status:** open
+**Status:** in progress
 
-**Decisions:** D1 open again: when the workers start, now that nothing
-the parent made reaches them. D2 settled: `init`, with arguments from
-the parent, and `done`, named. D3 open again: a pool for each run, or
-kept, given what a fresh perl costs. D4 settled: a worker connects for
+**Decisions:** D1 settled again: workers start at a run's first value,
+so an empty run starts none. D2 settled: `init`, with arguments from
+the parent, and `done`, named. D3 settled again: a pool for each run.
+D4 settled: a worker connects for
 itself, never with the parent's handle. D5 settled: proved on Windows
 by a workflow on its experiment branch first; it was. D6 settled: its
 own repository, Ekorn-Pipeline-Workers. D7 settled: workers are fresh
 perls on every platform, their blocks named.
+
+**Started:** 2026-11-28, in Ekorn-Pipeline-Workers
+709bd6b037ba3243cd53817a13a905c2547dbee6
 
 **Origin:** roadmap, added 2026-11-28, split from 2026-0059, whose
 forked workers Windows can't run (Ekorn-Pipeline
@@ -172,9 +175,10 @@ on Windows.
 
 Iain settled D1 to D6 as recommended, on 2026-11-28, and D7 the same
 day, once the prototypes had been tried on Windows. D7 reopened D1
-and D3, and amends D2, D4 and D6, each saying how.
+and D3, which Iain settled again as recommended, and amends D2, D4 and
+D6, each saying how.
 
-- [ ] **D1.** When do the workers start: when the pipeline is made, when
+- [x] **D1.** When do the workers start: when the pipeline is made, when
   a run starts, or at its first value? At a run's first value, as
   2026-0059's prototype forks them, settled on 2026-11-28: a run with no
   values starts none, and anything the run makes as it starts, such as
@@ -186,7 +190,8 @@ and D3, and amends D2, D4 and D6, each saying how.
   and DBIx-Squirrel's row classes are made there by `init`, or by a
   hook as a row thaws (Background). Recommended: still at a run's
   first value, as `fresh-perls/` has it, now only so that a run with
-  no values starts none, and pays nothing to start perls.
+  no values starts none, and pays nothing to start perls. Settled again
+  on 2026-11-28, by Iain, as recommended.
 - [x] **D2.** How is each worker set up, and torn down? An `init`
   option, a code reference run once in each worker as it starts, given
   arguments the parent passes (an `init_args` option, or the run's
@@ -202,7 +207,7 @@ and D3, and amends D2, D4 and D6, each saying how.
   `'Module::function'`, not code references, and MCE isn't used; the
   pool sends each worker its setup, and waits for it to be ready before
   the first value, so a failed `init` is the run's error.
-- [ ] **D3.** Do workers outlive a run? No, a pool for each run, ended
+- [x] **D3.** Do workers outlive a run? No, a pool for each run, ended
   by the stage's end, as the prototype has it, settled on 2026-11-28.
   Workers kept between runs would be faster to start, but would carry
   one run's state, such as row classes for other columns, into the next;
@@ -216,7 +221,8 @@ and D3, and amends D2, D4 and D6, each saying how.
   now, which carries nothing from one run into the next; a pool kept
   between runs is a later item, if a caller's measurements show the
   start matters, as it would for many short runs, which these stages
-  don't suit in any case.
+  don't suit in any case. Settled again on 2026-11-28, by Iain, as
+  recommended.
 - [x] **D4.** What do the docs say of database handles? A worker
   connects for itself, in `init`, from a DSN and options, and never uses
   a handle from the parent; on Unix, a forked worker that destroys an
@@ -268,3 +274,45 @@ and D3, and amends D2, D4 and D6, each saying how.
   platform, so the rules are the same everywhere; nothing the parent
   made is in a worker; and starting perls (D3). The MCE pool is kept
   on the branch, as tried and dropped.
+
+## The plan
+
+**What:** Ekorn-Pipeline-Workers, a distribution of its own, in
+https://github.com/nukopian/Ekorn-Pipeline-Workers, with the module
+Ekorn::Pipeline::Workers and its stages `in_workers`, `in_workers_any`
+and `once_per`, on workers that are fresh perls, as D1 to D7 settled,
+run from this session until Iain says it stands alone.
+
+**Why:** blocking work, such as the DBI's, and work for the CPU, beside
+a call and in parallel, on Unix and Windows alike, with nothing of the
+function changed.
+
+**Steps:**
+
+1. Set the repository up from `fresh-perls/`: its `CLAUDE.md` importing
+   the shared practice, Minilla's files, `cpanfile`, `Changes`,
+   `README.pod`, the module with its POD, the tests, and CI on Linux and
+   Windows, with DBIx-Squirrel's checks, style and secrets.
+2. Add the tests 2026-0062 asks for: the stages beside ones that hold
+   values back, split, stop, die and nest, read every way.
+3. Get every CI job green, Windows and DBIx-Squirrel's checks included.
+4. Coverage, with floors, as Ekorn's.
+5. A wash-up, then a first release, which Iain agrees, after
+   `minil dist` and the tarball read.
+
+**Done when:** Ekorn-Pipeline-Workers v0.1.0 is on CPAN, with every CI
+job green, and this item leaves the roadmap.
+
+## What happened
+
+- **Set up, 2026-11-28** (Ekorn-Pipeline-Workers
+  709bd6b037ba3243cd53817a13a905c2547dbee6): step 1. Its `CLAUDE.md`
+  imports the practice and says how it's run from here; its `TODO.md`
+  holds steps 2 to 5. The working copy was given Ekorn's local git
+  identity and SSH signing before its first commit.
+- **The prototype's module split four ways,** as Perl::Critic asked of
+  its two packages in one file, each calling the other's private subs:
+  `Ekorn::Pipeline::Workers`, the stages; `::Pool`, the pool; `::Worker`,
+  what a fresh perl runs; and `::Wire`, the framing and the finding of
+  functions by name both sides share. Nothing it does changed: the
+  prototype's sixteen tests pass as they were, on Perl 5.36 and 5.44.

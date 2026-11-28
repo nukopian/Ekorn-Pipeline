@@ -4,7 +4,8 @@
 
 **Decisions:** D1 settled: whatever `await` takes, through its
 `AWAIT_` methods. D2 settled: not inside a running loop, croaking, for
-programs that run none. D3 settled: the block reads its context before
+programs that run none; amended with a second message for what's
+still waiting after its wait. D3 settled: the block reads its context before
 its first `await`, as a rule in the docs. D4 settled: `$n` counts what's
 pending, results held for their turn included. D5 settled: limits to a
 host are the HTTP client's. D6 settled: its own repository,
@@ -86,6 +87,17 @@ day.
   promise for its results, so a handler could `await` a pipeline, would
   change Ekorn's core, whose stops, `ending` and context are all
   synchronous; it's not opened unless a user asks.
+
+  Amended on 2026-11-28, by Iain, as recommended: one message for one
+  case. A loop known to be running, as a Mojo::Promise's can say, keeps
+  the message above. What's still waiting after the stage waited on it,
+  for which the stage can't tell why, croaks "Can't wait for a result:
+  it was still waiting after its wait, as no event loop ran for it, or
+  its loop was already running": a plain Future no one will make ready,
+  for one, which the first message misdescribed. A Future::Mojo inside
+  Mojo's running loop gets the second, as only a Mojo::Promise's loop
+  is asked (D1); asking every Future's loop would make IO::Async's,
+  which can say too, croak where it runs again.
 - [x] **D3.** The block sees its value's context only until its first
   `await`, and after it wherever the run has got to: give it the
   context, or say so? A rule in the docs: read `result_original`,
@@ -163,7 +175,9 @@ job green, and this item leaves the roadmap.
   pending, so `in_futures_any` given one waited forever, then croaked.
   A ready one now goes straight on. The prototype's tests missed it, as
   every Future they gave became ready later.
-- **D2's message, for Iain:** a plain Future tied to no loop, still
-  waiting after its wait, croaks "its event loop is already running",
-  which isn't why. D2 settled the one message for both cases; a second,
-  for what nothing can make ready, would be a change to D2.
+- **D2's message:** a plain Future tied to no loop, still waiting after
+  its wait, croaked "its event loop is already running", which wasn't
+  why. Iain amended D2 with a second message for it, in
+  Ekorn-Pipeline-Futures a18d7f3c7549b9c98bcaa263ed9556d492e972d3,
+  with a test of a Future no one makes ready. Its first CI run, on
+  877b94b, passed every job, Windows included (run 46184128401).

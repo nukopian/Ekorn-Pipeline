@@ -60,10 +60,33 @@ Windows included, and now a distribution of its own,
 run from this session; [its record](docs/changes/2026-0064-future-stages.md)
 has the decisions and the plan.
 
-**Decisions:** D1 to D5 settled: whatever `await` takes; not inside a
-running loop; context read before the first `await`; `$n` counts what's
-pending; limits to a host are the client's. D6 settled: its own
-repository, Ekorn-Pipeline-Futures.
+**Decisions:** D1 to D6 settled: whatever `await` takes; not inside a
+running loop, with a message for what's still waiting; context read
+before the first `await`; `$n` counts what's pending; limits to a host
+are the client's; its own repository, Ekorn-Pipeline-Futures.
+
+### 2026-0065. Stages that run each value in a worker process
+
+Added 2026-11-28. **Size:** M (3). Split from 2026-0059.
+
+`in_workers`, `in_workers_any` and `once_per`, as 2026-0059 had them,
+running each value in a pool of workers that are fresh perls, on every
+platform, Windows included, each talking to the parent on a socket of
+its own: for blocking libraries, such as the DBI, and work for the CPU.
+The block is a named function, `'Module::function'`, never a closure.
+Its own distribution,
+[Ekorn-Pipeline-Workers](https://github.com/nukopian/Ekorn-Pipeline-Workers),
+run from this session, needing nothing beyond Ekorn. Prototyped on the
+branch `experiment/2026-0065-mce-worker-stages`, where an MCE pool was
+tried first and dropped, as Windows tears its workers down;
+DBIx-Squirrel's checks of its rows pass through it, on Windows too.
+[Its record](docs/changes/2026-0065-mce-worker-stages.md) has the
+decisions.
+
+**Decisions:** D1 to D7 settled: workers start at a run's first value;
+`init` and `done`, named; a pool for each run; a worker connects for
+itself; proved on Windows; its own repository, Ekorn-Pipeline-Workers;
+fresh perls on every platform, blocks named.
 
 ## Next
 
@@ -92,24 +115,3 @@ inputs, and again as its input runs out, before its flush. Out of
 2026-0060's D18, with DBIx-Squirrel's two conditions: something a
 stage declares, so a feed's push of nothing still runs nothing for
 other stages, and the error's message kept.
-
-### 2026-0065. Stages that run each value in a worker process
-
-Added 2026-11-28. **Size:** M (3). Split from 2026-0059.
-
-`in_workers`, `in_workers_any` and `once_per`, as 2026-0059 had them,
-running each value in a pool of workers that are fresh perls, on every
-platform, Windows included, each talking to the parent on a socket of
-its own: for blocking libraries, such as the DBI, and work for the CPU.
-The block is a named function, `'Module::function'`, never a closure.
-Its own distribution, needing nothing beyond Ekorn. Prototyped on the
-branch `experiment/2026-0065-mce-worker-stages`, where an MCE pool was
-tried first and dropped, as Windows tears its workers down;
-DBIx-Squirrel's checks of its rows pass through it, on Windows too.
-[Its record](docs/changes/2026-0065-mce-worker-stages.md) has the
-decisions.
-
-**Decisions:** D2, D4 to D7 settled: `init` and `done`, named; a worker
-connects for itself; proved on Windows; its own repository; fresh perls
-on every platform, blocks named. D1 and D3 open again, after D7: when
-workers start, and a pool for each run or kept.
