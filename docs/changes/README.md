@@ -87,6 +87,8 @@ Steps, Done when.
 
 Newest id first.
 
+- [The README, for readers who know transducers or
+  streams](2026-0063-transducers-and-streams.md), roadmap 2026-0063: in progress.
 - [Tests that try to break each promise](2026-0062-tests-that-try-each-promise.md),
   roadmap 2026-0062: shipped.
 - [Where a value came from, through stages that hold values
