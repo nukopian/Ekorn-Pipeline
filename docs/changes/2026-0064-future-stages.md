@@ -1,0 +1,114 @@
+# 2026-0064. Stages that wait on Futures and promises, for concurrent I/O
+
+**Status:** open
+
+**Decisions:** D1 settled: whatever `await` takes, through its
+`AWAIT_` methods. D2 settled: not inside a running loop, croaking, for
+programs that run none. D3 settled: the block reads its context before
+its first `await`, as a rule in the docs. D4 settled: `$n` counts what's
+pending, results held for their turn included. D5 settled: limits to a
+host are the HTTP client's. D6 open: where it lives, and what it's
+called.
+
+**Origin:** roadmap, added 2026-11-28, split from 2026-0059, whose
+forked workers Windows can't run (Ekorn-Pipeline
+695d3640900ed050d4011cdeb4d16735d994b309)
+
+## Background
+
+2026-0059 prototyped stages running each value in forked workers. On
+Windows, Perl's `fork` makes a thread in the same process: `select`
+works only on sockets, `kill` can leave locks held, and `POSIX::_exit`
+would end the parent too. So Iain dropped the forks, on 2026-11-28,
+and split what they were for: concurrent I/O here, and blocking
+libraries and CPU work on MCE's workers, as 2026-0065.
+
+The prototype is on the branch `experiment/2026-0064-future-stages`, at
+25ef61e44a0a5d252057188887818ed84487d0fb, under
+`docs/experiments/2026-0064-future-stages/`, whose README has the
+design, the tests, the measurements and what was found.
+`in_futures($n, $block)` calls a block for each value, in the stage;
+the block returns something to await, usually from an `async sub`, and
+up to `$n` are pending at once, their results passed on in order.
+`in_futures_any` passes them on as they're ready. It holds values back,
+so says where each result came from, with 2026-0060's `kept_origin`
+and `gives`, and runs on Ekorn v0.5.0 as it is.
+
+Its 24 tests pass on Perl 5.36 and 5.44 on macOS, and on 5.36 and 5.42
+on Linux and Windows, with Strawberry Perl (run 46170323322): timers on
+IO::Async's loop; real HTTP through Net::Async::HTTP, to a server on
+the same loop; and real HTTP through Mojo::UserAgent, to a Mojolicious
+app on Mojo's. Forty requests of 100 ms took 4.22 s one at a time,
+0.66 s twenty at a time through Net::Async::HTTP, given
+`max_connections_per_host => 0`, and 0.23 s through Mojo::UserAgent.
+The stage costs about 6 µs a value with what it awaits already done,
+and 20 µs with a round of the loop.
+
+## Decisions
+
+Iain took the recommendations for D1 to D5 on 2026-11-28, as they
+were put to him in the chat.
+
+- [x] **D1.** What may the block give the stage to wait on: Futures,
+  named classes, or anything? Whatever Future::AsyncAwait's `await`
+  takes, by the methods `await` itself uses (`AWAIT_IS_READY`,
+  `AWAIT_ON_READY`, `AWAIT_GET`, `AWAIT_WAIT`, `AWAIT_CLONE`,
+  `AWAIT_DONE`), documented in Future::AsyncAwait::Awaitable; anything
+  else the block gives is its results. Settled on 2026-11-28. It's
+  exactly what a caller's `async sub` can give, so a Future, such as
+  IO::Async::Future or Future::Mojo, and a Mojo::Promise, from
+  Mojo::UserAgent's `get_p` or Mojo's own `async`, work with nothing
+  between; naming classes would add dependencies and leave out loops
+  nobody has tried. The one thing it knows of a class is D2's check of
+  a Mojo::Promise's loop, by duck typing. It promises every value its
+  results, in its turn: tried by the prototype's tests with drops,
+  several results, failures, stops before and after an `await`, a stop
+  after the stage, and the stage nested in itself; still to try, as
+  2026-0062 asks, beside stages that hold values back, such as `batch`
+  and `take_last`, and in `xt/agreement.t`'s ways of running.
+- [x] **D2.** What happens in a program whose loop is already running,
+  such as a Mojolicious app's request handler? The stages are for
+  programs that run no loop of their own: scripts, batch jobs,
+  scrapers, command-line tools. The docs say not to run them inside a
+  running loop, for every loop alike, and the stage croaks "Can't wait
+  for a result: its event loop is already running, and a pipeline runs
+  synchronously inside it" where it can tell: a Mojo::Promise's loop is
+  asked first, and anything still waiting after its wait croaks the
+  same. Settled on 2026-11-28. Mojo's loop can't run inside itself, and
+  a Mojo::Promise returned at once, still waiting, so the run would
+  have spun; IO::Async's runs again inside itself, and the run gets its
+  results, but other callbacks of the program run in the middle of the
+  pipeline, which isn't something to promise. A run that gives a
+  promise for its results, so a handler could `await` a pipeline, would
+  change Ekorn's core, whose stops, `ending` and context are all
+  synchronous; it's not opened unless a user asks.
+- [x] **D3.** The block sees its value's context only until its first
+  `await`, and after it wherever the run has got to: give it the
+  context, or say so? A rule in the docs: read `result_original`,
+  `result_number` and the run's context before the first `await`.
+  Settled on 2026-11-28. Passing the context in adds to the block's
+  arguments for what the rule covers; the prototype's test shows both.
+- [x] **D4.** Should `$n` count only what's in flight, holding finished
+  results apart, with a window, as 2026-0059's workers had? No: `$n`
+  counts what's pending, not yet passed on, results held for their turn
+  included. Settled on 2026-11-28. It's simple, and bounds what's kept;
+  one slow value leaves the rest of `$n` idle, ordered, and
+  `in_futures_any` goes round it. A window comes only if a measurement
+  shows the need.
+- [x] **D5.** Should the stage limit requests to each host? No, that's
+  the HTTP client's. Settled on 2026-11-28. Net::Async::HTTP opens one
+  connection to a host by default, pipelining every request on it, so
+  twenty in flight were no faster than one; the docs warn of it, with
+  `max_connections_per_host => 0` in the first example. Mojo::UserAgent
+  needs nothing.
+- [ ] **D6.** Where does it live, and what's it called? Recommended:
+  its own repository and distribution, Ekorn-Pipeline-Futures, with
+  the module Ekorn::Pipeline::Futures and the stages `in_futures` and
+  `in_futures_any`, to match 2026-0065's `in_workers`. It requires
+  Ekorn::Pipeline `>= v0.5.0, < v0.6.0`, for `kept_origin`, and Future,
+  for the results it wraps, and nothing else to run: Future::AsyncAwait,
+  IO::Async, Net::Async::HTTP and Mojolicious are what callers bring,
+  so only its tests recommend them. It would keep Ekorn's practice,
+  with a `ROADMAP.md`, records and a `TODO.md`, and Ekorn's protocols
+  and v0.5.0 rule would apply to it as they do to DBIx-Squirrel. A new
+  repository is Iain's to make.
