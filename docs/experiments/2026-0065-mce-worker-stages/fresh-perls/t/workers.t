@@ -19,11 +19,12 @@ my $dir = tempdir(CLEANUP => 1);
 # by the pool: kill 0 can't say on Windows, where a pid is soon
 # another process's. Each that wasn't is noted, with what waitpid said.
 sub all_reaped () {
-    my @not = grep { ($Ekorn::Pipeline::Workers::REAPED{$_} // 0) != $_ } @Ekorn::Pipeline::Workers::FORKED;
-    note sprintf 'pid %s: waitpid said %s', $_, $Ekorn::Pipeline::Workers::REAPED{$_} // 'nothing' for @not;
-    return !@not;
-}
+    my @not = grep { ($Ekorn::Pipeline::Workers::REAPED{$_} // 0) != $_ }
         @Ekorn::Pipeline::Workers::FORKED;
+    note sprintf 'pid %s: waitpid said %s', $_,
+        $Ekorn::Pipeline::Workers::REAPED{$_} // 'nothing'
+        for @not;
+    return !@not;
 }
 
 
@@ -99,7 +100,7 @@ subtest 'a stop after it cuts the work short' => sub {
 
 subtest 'errors and stops in the block, in their turn' => sub {
     like dies {
-        Ekorn::Pipeline->new(in_workers(4, 'Work::bad_at_five',))->(1 .. 20)
+        Ekorn::Pipeline->new(in_workers(4, 'Work::bad_at_five'))->(1 .. 20)
     }, qr( bad\ 5 )x, 'the error';
     is [Ekorn::Pipeline->new(in_workers(3, 'Work::stop_at_four'))->(1 .. 50)],
         [1, 2, 3, 'last'], 'the stop';
@@ -108,7 +109,7 @@ subtest 'errors and stops in the block, in their turn' => sub {
 
 subtest 'a worker that dies hard is that value\'s error' => sub {
     like dies {
-        Ekorn::Pipeline->new(in_workers(2, 'Work::exits_at_two',))->(1 .. 6)
+        Ekorn::Pipeline->new(in_workers(2, 'Work::exits_at_two'))->(1 .. 6)
     },
         qr( worker\ -?\d+\ exited,\ status\ \d+,\ with\ value\ \#1 )x,
         'says which value';
