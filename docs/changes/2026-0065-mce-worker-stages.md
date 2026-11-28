@@ -1,13 +1,15 @@
-# 2026-0065. Stages that run each value in an MCE worker
+# 2026-0065. Stages that run each value in a worker process
 
 **Status:** open
 
-**Decisions:** D1 settled: workers start at a run's first value. D2
-settled: `init`, with arguments from the parent, and `done`. D3
-settled: a pool for each run. D4 settled: a worker connects for itself,
-never with the parent's handle. D5 settled: proved on Windows by a
-workflow on its experiment branch first. D6 settled: its own
-repository, Ekorn-Pipeline-Workers.
+**Decisions:** D1 open again: when the workers start, now that nothing
+the parent made reaches them. D2 settled: `init`, with arguments from
+the parent, and `done`, named. D3 open again: a pool for each run, or
+kept, given what a fresh perl costs. D4 settled: a worker connects for
+itself, never with the parent's handle. D5 settled: proved on Windows
+by a workflow on its experiment branch first; it was. D6 settled: its
+own repository, Ekorn-Pipeline-Workers. D7 settled: workers are fresh
+perls on every platform, their blocks named.
 
 **Origin:** roadmap, added 2026-11-28, split from 2026-0059, whose
 forked workers Windows can't run (Ekorn-Pipeline
@@ -168,14 +170,23 @@ on Windows.
 
 ## Decisions
 
-Iain settled each as recommended, on 2026-11-28.
+Iain settled D1 to D6 as recommended, on 2026-11-28, and D7 the same
+day, once the prototypes had been tried on Windows. D7 reopened D1
+and D3, and amends D2, D4 and D6, each saying how.
 
-- [x] **D1.** When do the workers start: when the pipeline is made, when
+- [ ] **D1.** When do the workers start: when the pipeline is made, when
   a run starts, or at its first value? At a run's first value, as
   2026-0059's prototype forks them, settled on 2026-11-28: a run with no
   values starts none, and anything the run makes as it starts, such as
   DBIx-Squirrel's row classes, is in the workers already, as
   DBIx-Squirrel asked.
+
+  Reopened on 2026-11-28 by D7: a fresh perl inherits nothing, so
+  what the run makes as it starts is in no worker, whenever it starts,
+  and DBIx-Squirrel's row classes are made there by `init`, or by a
+  hook as a row thaws (Background). Recommended: still at a run's
+  first value, as `fresh-perls/` has it, now only so that a run with
+  no values starts none, and pays nothing to start perls.
 - [x] **D2.** How is each worker set up, and torn down? An `init`
   option, a code reference run once in each worker as it starts, given
   arguments the parent passes (an `init_args` option, or the run's
@@ -186,12 +197,26 @@ Iain settled each as recommended, on 2026-11-28.
   2026-11-28: DBIx-Squirrel asked for setup taking arguments from the
   parent, and 2026-0059 asked the same, for a database handle that
   mustn't cross to a worker.
-- [x] **D3.** Do workers outlive a run? No, a pool for each run, ended
+
+  Amended by D7: `init` and `done` are named functions, as
+  `'Module::function'`, not code references, and MCE isn't used; the
+  pool sends each worker its setup, and waits for it to be ready before
+  the first value, so a failed `init` is the run's error.
+- [ ] **D3.** Do workers outlive a run? No, a pool for each run, ended
   by the stage's end, as the prototype has it, settled on 2026-11-28.
   Workers kept between runs would be faster to start, but would carry
   one run's state, such as row classes for other columns, into the next;
   that's for a later item, with D2's `init` as its answer, if a
   measurement shows the need.
+
+  Reopened on 2026-11-28 by D7: a fresh perl costs more to start than a
+  fork, about 13 ms a worker on macOS and 65 to 110 ms on Windows, so
+  a run of 4 workers pays 52 ms on macOS and 262 to 444 ms on Windows
+  before its first value. Recommended: still a pool for each run, as
+  now, which carries nothing from one run into the next; a pool kept
+  between runs is a later item, if a caller's measurements show the
+  start matters, as it would for many short runs, which these stages
+  don't suit in any case.
 - [x] **D4.** What do the docs say of database handles? A worker
   connects for itself, in `init`, from a DSN and options, and never uses
   a handle from the parent; on Unix, a forked worker that destroys an
@@ -200,6 +225,10 @@ Iain settled each as recommended, on 2026-11-28.
   DBIx-Squirrel's, to set; on Windows, the DBI refuses a handle in
   another thread. The stages know nothing of the DBI. Settled on
   2026-11-28.
+
+  Amended by D7: a fresh perl inherits nothing, so no worker can
+  destroy the parent's handle, and `AutoInactiveDestroy` isn't needed
+  for it; the rule that a worker connects for itself, in `init`, stands.
 - [x] **D5.** How is it shown to work on Windows? As 2026-0064 was, by a
   workflow on its experiment branch running its tests on Linux and on
   Windows, with Strawberry Perl, on Perl 5.36 and 5.42, before anything
@@ -207,9 +236,31 @@ Iain settled each as recommended, on 2026-11-28.
   crosses, is what the prototype finds. Settled on 2026-11-28: the forks
   failed on Windows by design, so it's tried there before anything is
   built on MCE.
+
+  It was: MCE's workers failed on Windows (Background), and workers
+  that are fresh perls passed, with DBIx-Squirrel's checks, on run
+  46181951904. That settled D7.
 - [x] **D6.** Where does it live, and what's it called? As 2026-0064's
   D6 recommends, its own repository and distribution,
   Ekorn-Pipeline-Workers, with the module Ekorn::Pipeline::Workers and
   the stages `in_workers`, `in_workers_any` and `once_per`, requiring
   Ekorn::Pipeline `>= v0.5.0, < v0.6.0` and MCE. Settled on 2026-11-28;
   the repository is Iain's to make, and isn't made yet.
+
+  Amended by D7: it needs nothing beyond Ekorn::Pipeline and Perl's own
+  modules: not MCE.
+- [x] **D7.** Are the workers clones of the program, by MCE, or fresh
+  perls, started new? Fresh perls, on every platform, each talking to
+  the parent on a loopback socket of its own; and so the block, `init`
+  and `done` are named functions, `'Module::function'`, which each
+  worker loads, never closures, which a fresh perl can't reach. Settled
+  on 2026-11-28, by Iain: "it's a no brainer". On Windows, every clone
+  is torn down as it leaves, MCE's `posix_exit` and `threads` or not,
+  and destroyed its copy of what the parent held; fresh perls passed
+  every check there, Ekorn's and DBIx-Squirrel's. They inherit nothing,
+  so no worker can harm the parent's handles; a value costs half what
+  it did on MCE (32 against 64 µs on macOS), as nothing polls; and a
+  dead worker's value is known again. The costs: no closures, on any
+  platform, so the rules are the same everywhere; nothing the parent
+  made is in a worker; and starting perls (D3). The MCE pool is kept
+  on the branch, as tried and dropped.

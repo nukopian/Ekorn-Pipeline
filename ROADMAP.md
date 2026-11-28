@@ -93,24 +93,23 @@ running loop; context read before the first `await`; `$n` counts what's
 pending; limits to a host are the client's. D6 settled: its own
 repository, Ekorn-Pipeline-Futures.
 
-### 2026-0065. Stages that run each value in an MCE worker
+### 2026-0065. Stages that run each value in a worker process
 
 Added 2026-11-28. **Size:** M (3). Split from 2026-0059.
 
 `in_workers`, `in_workers_any` and `once_per`, as 2026-0059 had them,
-on MCE's workers and channels in place of `fork` and pipes, so they
-run on Windows too: for blocking libraries, such as the DBI, and work
-for the CPU. Its own distribution, needing MCE. The prototype on
-`experiment/2026-0059-worker-stages` has the design to keep: order,
-the window, stops and errors crossing back, the block's context, and
-where each result came from; its README says what was found, and asks
-how each worker is set up, which MCE's `user_begin` and `user_end`
-may answer. DBIx-Squirrel's rows cross to workers, its session says,
-given the class its `results` make; [its
-record](docs/changes/2026-0065-mce-worker-stages.md) has that, and the
-questions.
+running each value in a pool of workers that are fresh perls, on every
+platform, Windows included, each talking to the parent on a socket of
+its own: for blocking libraries, such as the DBI, and work for the CPU.
+The block is a named function, `'Module::function'`, never a closure.
+Its own distribution, needing nothing beyond Ekorn. Prototyped on the
+branch `experiment/2026-0065-mce-worker-stages`, where an MCE pool was
+tried first and dropped, as Windows tears its workers down;
+DBIx-Squirrel's checks of its rows pass through it, on Windows too.
+[Its record](docs/changes/2026-0065-mce-worker-stages.md) has the
+decisions.
 
-**Decisions:** D1 to D6 settled: workers start at a run's first value;
-`init`, with arguments from the parent, and `done`; a pool for each
-run; a worker connects for itself; proved on Windows first; its own
-repository, Ekorn-Pipeline-Workers.
+**Decisions:** D2, D4 to D7 settled: `init` and `done`, named; a worker
+connects for itself; proved on Windows; its own repository; fresh perls
+on every platform, blocks named. D1 and D3 open again, after D7: when
+workers start, and a pool for each run or kept.

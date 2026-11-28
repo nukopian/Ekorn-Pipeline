@@ -87,8 +87,8 @@ Steps, Done when.
 
 Newest id first.
 
-- [Stages that run each value in an MCE
-  worker](2026-0065-mce-worker-stages.md), roadmap 2026-0065: open.
+- [Stages that run each value in a worker
+  process](2026-0065-mce-worker-stages.md), roadmap 2026-0065: open.
 - [Stages that wait on Futures and promises, for concurrent
   I/O](2026-0064-future-stages.md), roadmap 2026-0064: open.
 - [The README, for readers who know transducers or
