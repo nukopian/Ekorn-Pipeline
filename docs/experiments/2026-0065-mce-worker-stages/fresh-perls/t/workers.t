@@ -17,9 +17,12 @@ my $dir = tempdir(CLEANUP => 1);
 
 # Every worker started so far has been reaped, by waitpid's answer, kept
 # by the pool: kill 0 can't say on Windows, where a pid is soon
-# another process's.
+# another process's. Each that wasn't is noted, with what waitpid said.
 sub all_reaped () {
-    return !grep { ($Ekorn::Pipeline::Workers::REAPED{$_} // 0) != $_ }
+    my @not = grep { ($Ekorn::Pipeline::Workers::REAPED{$_} // 0) != $_ } @Ekorn::Pipeline::Workers::FORKED;
+    note sprintf 'pid %s: waitpid said %s', $_, $Ekorn::Pipeline::Workers::REAPED{$_} // 'nothing' for @not;
+    return !@not;
+}
         @Ekorn::Pipeline::Workers::FORKED;
 }
 
