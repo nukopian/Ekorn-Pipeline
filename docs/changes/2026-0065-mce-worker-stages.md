@@ -9,7 +9,8 @@ D4 settled: a worker connects for
 itself, never with the parent's handle. D5 settled: proved on Windows
 by a workflow on its experiment branch first; it was. D6 settled: its
 own repository, Ekorn-Pipeline-Workers. D7 settled: workers are fresh
-perls on every platform, their blocks named.
+perls on every platform, their blocks named, or code references to
+named subs in modules.
 
 **Started:** 2026-11-28, in Ekorn-Pipeline-Workers
 709bd6b037ba3243cd53817a13a905c2547dbee6
@@ -274,6 +275,19 @@ D6, each saying how.
   platform, so the rules are the same everywhere; nothing the parent
   made is in a worker; and starting perls (D3). The MCE pool is kept
   on the branch, as tried and dropped.
+
+  Amended on 2026-11-28, by Iain, as recommended: a block, `init` or
+  `done` may also be a code reference to a named sub in a module, as
+  `\&Module::function`, whose name `Sub::Util::subname` gives, so what
+  the pool sends a worker is still a name. An anonymous sub croaks, as
+  it has no name a fresh perl could load, and may close over what's
+  only in the parent; so does a sub of the program's script, in
+  `main`, which is in no module a worker loads. Iain asked for the
+  guard against an anonymous sub. A worker loads the module afresh, so
+  what the parent changed in it at run time isn't there, as with a
+  name. In Ekorn-Pipeline-Workers
+  0204cc0cb8ca04e1021d16171666a52d37d70939, with tests of both forms
+  through all three stages.
 
 ## The plan
 

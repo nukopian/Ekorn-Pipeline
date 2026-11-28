@@ -86,7 +86,8 @@ decisions.
 **Decisions:** D1 to D7 settled: workers start at a run's first value;
 `init` and `done`, named; a pool for each run; a worker connects for
 itself; proved on Windows; its own repository, Ekorn-Pipeline-Workers;
-fresh perls on every platform, blocks named.
+fresh perls on every platform, blocks named or code references to
+named subs.
 
 ## Next
 
