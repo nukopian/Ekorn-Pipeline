@@ -159,10 +159,83 @@ one value, starting and ending 4 workers, takes 11 ms.
    the parent a fourth time; 5.36 then ended with status 5, and 5.42
    hung until the job's ten minutes ran out. So `threads->exit` doesn't
    spare the clone its teardown: on Windows, a worker destroys its copy
-   of everything the parent held, a database handle included. The cause under them all is the clone's teardown, which
-   a stage can't reach: it's in everything the program holds. `once_per`
+   of everything the parent held, a database handle included.
+
+   The cause under them all is the clone's teardown, which a stage
+   can't reach: it's in everything the program holds. `once_per`
    passed all 11 on Windows, and `t/after.t` and most of
    `t/in_workers.t` passed in some runs.
+
+## fresh-perls/: workers that are new perls
+
+The same three stages, on a pool whose workers are new perls, started
+fresh, never clones, so there's nothing in a worker to tear down: the
+answer to finding 6, and the one that's passed on Windows.
+
+- **Started fresh.** Each worker is `$^X`, given the parent's `@INC`,
+  running `Ekorn::Pipeline::Workers::_worker()`: by `fork` and `exec`
+  on Unix, so nothing of the parent outlives the `exec`, and by
+  `system 1` on Windows, which makes a process of its own.
+- **A socket each.** The parent listens on the loopback, on a port the
+  system gives; each worker connects back with a random token only it
+  was given, and its pid. Messages are frozen by Storable, framed by
+  length. `select` waits on the sockets, as it can on Windows, where it
+  can't on pipes; nothing polls.
+- **Named, not closures.** A fresh perl reaches no closure in this one,
+  so the block, `init` and `done` are names, `'Module::function'`,
+  which each worker loads; the parent loads them too, so a wrong name
+  croaks as the stage is made, and code croaks, saying why. What a
+  function needs comes in `init_args`.
+- **Set up before the first value:** the pool starts its workers, sends
+  each its setup, and waits for each to say it's ready, so a failed
+  `init` is the run's error before any value is sent.
+- **Ended** by closing each socket, so an idle worker runs `done` and
+  exits; one still working, after a stop or an error, is killed, as the
+  fork prototype's were. `%Ekorn::Pipeline::Workers::REAPED` keeps
+  `waitpid`'s answer for each, for the tests: `kill 0` can't say on
+  Windows, where a pid is soon another process's.
+
+`t/workers.t` (16), with the functions it names in `t/lib/Work.pm`:
+names, never code; order, drops and several results; in new perls, not
+this one; speed; nothing started for a run without values; a stop
+after the stage, its source told; errors and stops in their turn; a
+worker that dies hard, named by its value; what can't cross; `init`,
+`init_args` and `done`, and a failed `init`; the block's context and
+original; unordered; each result's own original after the stage;
+`once_per`; nested in itself; iterated, and let go. It needs nothing
+from CPAN.
+
+They pass on Perl 5.36 and 5.44 on macOS, and on 5.36 and 5.42 on
+Linux. On Windows, with Strawberry Perl 5.36 and 5.42 (run
+46180239269, on 924d39954f790404e01858afcf2d20ab7eb79d8f), every check
+of what the stages do passed, alike on both, with no hang and no
+silent exit: all but three of "every worker reaped", which asked
+`kill 0`, and which 8f0e2bb55bd26692d478dd0b2bdf447d4140fc50 now asks
+of `waitpid`'s answer instead.
+
+| | fresh perls | MCE |
+|---|---|---|
+| 32 jobs of 100 ms, 1 worker | 3.41 s | 3.27 s |
+| 32 jobs of 100 ms, 16 workers | 0.34 s | 0.25 s |
+| a value, a block doing nothing, 4 workers | 32 µs | 64 µs |
+| a run of one value, starting and ending 4 workers | 52 ms | 11 ms |
+| a dead worker's value | named | not known |
+| on Windows | passes | doesn't |
+
+So a value costs half what it did on MCE, as nothing polls and nothing
+locks, and a run pays about 13 ms a worker to start, a perl loading
+Ekorn and the block's module; with modules of the caller's, more. The
+fork prototype's 18 to 20 µs a value is still the least.
+
+What it changes for callers: a block can't be a closure, on any
+platform, so it's the same everywhere; nothing the parent made is in a
+worker, so D1's "what the run makes as it starts is in the workers"
+no longer holds, and a class made at run time, such as DBIx-Squirrel's
+row classes, has to be made in the worker, by `init` or as a row
+thaws; and nothing is inherited, so no worker can destroy the parent's
+database handle, `posix_exit` or not. DBIx-Squirrel's session has been
+asked to try its rows through it (DBIx-Squirrel
+d0010e5a541efc7739c05eb6a9e27ed92daca3d3).
 
 ## Open questions
 
@@ -175,7 +248,13 @@ one value, starting and ending 4 workers, takes 11 ms.
   doesn't: finding 6); start workers on
   Windows as new perls, not clones, which takes closures away from the
   block there; or say Windows isn't supported for these stages, and
-  point Windows users to 2026-0064's stages for I/O.
+  point Windows users to 2026-0064's stages for I/O. The third is
+  `fresh-perls/`, above, which passes on Windows: so the choice is
+  between it, on every platform, and not supporting Windows.
+- **If fresh perls:** does D1 still stand, now that nothing the parent
+  made reaches a worker, and does D3, a pool for each run, given what
+  a fresh perl costs to start? Should a block's module be loaded by the
+  worker from its name, as now, or named in a `modules` option?
 
 - Is 71 µs a value acceptable, or is it worth a channel for each
   worker, so the parent knows which value each has (finding 2) and
