@@ -1,5 +1,13 @@
 # Worker stages, and where a value came from (roadmap 2026-0059)
 
+**Superseded, 2026-11-28.** Forking workers isn't an option for
+Windows users, where Perl's `fork` is a thread in the same process, so
+2026-0059 was split, on `develop` at
+695d3640900ed050d4011cdeb4d16735d994b309: stages that wait on Futures,
+for concurrent I/O (2026-0064), and these stages on MCE's workers, for
+blocking libraries and the CPU (2026-0065). The design and findings
+below are 2026-0065's starting point.
+
 Prototypes, kept so their findings needn't be found again. Nothing here
 is part of Ekorn-Pipeline: this directory lives only on the branch
 `experiment/2026-0059-worker-stages`, made from `develop` as the idea
