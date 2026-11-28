@@ -74,6 +74,42 @@ Lookups in workers, and reads split by key range, stay DBIx-Squirrel's
 ideas, to be designed in its session once this item's interface
 settles.
 
+### What DBIx-Squirrel's check found
+
+Iain had DBIx-Squirrel's session run its rows through the MCE
+prototype, on the branch `experiment/2026-0065-mce-worker-stages`
+(the task, DBIx-Squirrel 07817a337e8c8f57ee699bfa5b788093ac43ce03). It
+answered on 2026-11-28 (Ekorn-Pipeline
+588f2ec544d1bd8bcef8abab099b9178827c531d), having run it against
+d40cd221bd33b7ce0047292fd76a616f90e8e95a and
+1ea53a566fd2fa33e7bcb0cb8154088c888f9420, with MCE 1.904 on Perl
+5.36.3, on macOS, on SQLite, PostgreSQL 18 and MySQL 8.4, each with
+and without `AutoInactiveDestroy` on the parent's handle: 41
+assertions each, all passing.
+
+- **`in_workers`:** every row of a `results` query had its class in
+  the workers, with nothing more, as D1 meant; a custom result class
+  kept its methods; a row sent back came back a row object.
+- **`in_workers_any` and `once_per`:** the same. `once_per` sends only
+  the key, and joins in the parent, so the joined row never crosses.
+- **Lookups:** each worker connected in `init`, from the DSN in
+  `init_args`, and disconnected in `done`; the parent's handle
+  answered after each run, and mid-run, its statement still being read.
+- **A stop and an error:** each ended the run cleanly, the error
+  wrapped as a plain stage's is, with every worker gone.
+- **What surprised it:** the parent's handle was safe only because MCE
+  turns `posix_exit` on by itself when a package's first worker starts
+  inside an `eval`, as the pool's does; with it off, each worker's exit
+  destroyed its inherited handle, and closed the parent's connection,
+  on PostgreSQL and MySQL. It asked that the pool set `posix_exit => 1`
+  itself, which the prototype now does
+  (fbd7de495c2c25e4ac90bf2a897e541ad9f6a72d), with a test that no
+  worker destroys what the parent held. On Windows MCE ignores
+  `posix_exit`; what its exit does to a cloned handle there belongs
+  with D5.
+
+It offered its checks, a Test2 file, for the workflow.
+
 ## Decisions
 
 Iain settled each as recommended, on 2026-11-28.
