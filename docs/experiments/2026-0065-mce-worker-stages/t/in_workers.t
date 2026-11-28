@@ -144,6 +144,19 @@ subtest
         'a class made as the run started has its methods in the workers';
     };
 
+subtest 'a worker destroys nothing it inherited' => sub {
+    # As the parent's database handle, which a worker's destroying
+    # would close (DBIx-Squirrel's session, 2026-11-28).
+    my $log    = "$dir/destroy.log";
+    my $parent = $$;
+    my $held   = Logs::Destroy->new($log);
+    my @got    = Ekorn::Pipeline->new(in_workers(3, sub ($x) { $x }))->(1 .. 9);
+    is \@got,           [1 .. 9], 'the results';
+    is [started($log)], [],       'no worker destroyed what the parent held';
+    undef $held;
+    is [started($log)], [$parent], 'the parent did, once';
+};
+
 subtest
     'each worker set up once, given arguments, its state given to the block' =>
     sub {
@@ -160,11 +173,9 @@ subtest
             close $fh;
         };
         my $block = sub ($x, $greeting, $pid) { "$greeting $x" };
-        my @got   = Ekorn::Pipeline->new(
-            in_workers(
-                3, $block, init => $init, init_args => [$log, 'hello'], done => $done,
-            )
-        )->(1 .. 12);
+        my @got   = Ekorn::Pipeline->new(in_workers(
+            3, $block, init => $init, init_args => [$log, 'hello'], done => $done,
+        ))->(1 .. 12);
         is \@got, [map { "hello $_" } 1 .. 12],
         'the block given what init returned';
         my @lines = started($log);
@@ -445,3 +456,17 @@ subtest 'unordered: fed, and nested in itself' => sub {
 };
 
 done_testing;
+
+
+# An object that logs which process destroys it, to $log.PID.
+package Logs::Destroy {    ## no critic (Modules::ProhibitMultiplePackages)
+    sub new ($class, $log) { return bless {log => $log}, $class }
+
+
+    sub DESTROY ($self) {
+        open my $fh, '>>', "$self->{log}.$$" or return;
+        print { $fh } "$$\n";
+        close $fh;
+        return;
+    }
+}

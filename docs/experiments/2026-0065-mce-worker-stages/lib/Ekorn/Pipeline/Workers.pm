@@ -239,7 +239,13 @@ package Ekorn::Pipeline::Workers::Pool {
     use Storable     ();
     use MCE::Channel ();
     use MCE::Child   ();
-    use Time::HiRes  ();
+
+    # On Windows, where a worker is a clone of the program, MCE::Child
+    # ignores posix_exit, and ends a worker with threads->exit if
+    # threads is loaded, or CORE::exit, which tears down the clone's
+    # copies of everything the parent held, if not.
+    BEGIN { require threads if $^O eq 'MSWin32' }
+    use Time::HiRes ();
 
     # A pool of $n workers, started together as the first value is sent
     # (D1), each running $block on one value at a time. Values go to the
@@ -275,7 +281,8 @@ package Ekorn::Pipeline::Workers::Pool {
         # sees it: on Windows, a code reference given to MCE's channel to
         # freeze ended the whole program.
         my $frame = eval { Storable::nfreeze([$seq, $value, $where]) } // eval {
-            Storable::nfreeze([$seq, $value, {%$where, context => undef, original => undef}
+            Storable::nfreeze([
+                $seq, $value, {%$where, context => undef, original => undef},
             ]);
         } // croak "in_workers can't send value #$seq to a worker: $@";
         $self->{channel}->send($frame);
@@ -352,7 +359,12 @@ package Ekorn::Pipeline::Workers::Pool {
         STDOUT->flush;
         STDERR->flush;
         for (1 .. $self->{n}) {
+            # posix_exit: a worker leaves by POSIX::_exit, destroying
+            # nothing it inherited, such as the parent's database handle,
+            # as DBIx-Squirrel's session found MCE otherwise decides for
+            # itself, from $^S and the modules loaded.
             my $child = MCE::Child->create(
+                {posix_exit => 1},
                 \&Ekorn::Pipeline::Workers::_work,
                 $self->@{ qw(block init init_args done) },
                 $channel,
@@ -438,7 +450,8 @@ sub _work ($block, $init, $init_args, $done, $channel) {
         my $reply
             = eval { Storable::nfreeze([$seq, $kind, $payload]) }
             // Storable::nfreeze([
-                $seq, err => "in_workers can't send back the results of value #$seq: $@"]);
+                $seq, err => "in_workers can't send back the results of value #$seq: $@",
+            ]);
         $channel->send2($reply);
     }
     $done->(@state) if $done;
