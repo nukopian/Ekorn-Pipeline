@@ -84,7 +84,9 @@ Net::Async::HTTP::Server 0.15. On Windows, forty pages of 100 ms took
 0.37 s, and fifty timers of 100 ms, ten at a time, 0.52 s: the stage,
 the loop and the server need nothing Windows lacks. With Mojolicious
 9.54 and Future::Mojo 1.003, all three pass on Perl 5.36 and 5.44 on
-macOS; the workflow runs them on Linux and Windows too.
+macOS, and on 5.36 and 5.42 on Linux and Windows (run 46170323322, on
+1409a8c0924814c1b5f8d935aa39aaf44c5b31fb): on Windows, forty pages
+through Mojo::UserAgent took 0.24 s.
 
 ## Measured, on Perl 5.36
 
