@@ -36,12 +36,24 @@ our @FORKED;
 
 # For tests: the pids of every worker reaped, with waitpid's answer, as
 # kill 0 can't say on Windows, where a pid is soon another process's.
+# A worker killed, whose end Windows leaves waitpid nothing of (-1),
+# as Perl's kill there has already collected it, is put down as
+# reaped, by its pid: it's gone.
 our %REAPED;
+our %KILLED;
 
 
 sub _reap ($pid) {
     my $got = waitpid $pid, 0;
+    $got = $pid if $got == -1 && delete $KILLED{$pid};
     $REAPED{$pid} = $got;
+    return;
+}
+
+
+sub _kill (@pids) {
+    $KILLED{$_} = 1 for @pids;
+    kill 'KILL', @pids;
     return;
 }
 
@@ -361,7 +373,7 @@ package Ekorn::Pipeline::Workers::Pool {
         return unless $self->{owner} && $self->{owner} == $$;
         my @workers = @{ $self->{workers} };
         for my $worker (@workers) {
-            kill 'KILL', $worker->{pid}
+            Ekorn::Pipeline::Workers::_kill($worker->{pid})
                 if defined $worker->{busy} || ($how ne 'done' && @{ $self->{queue} });
             close $worker->{socket};
         }
@@ -467,7 +479,7 @@ package Ekorn::Pipeline::Workers::Pool {
 
 
     sub _abandon ($self, $pids) {
-        kill 'KILL', keys %$pids;
+        Ekorn::Pipeline::Workers::_kill(keys %$pids);
         Ekorn::Pipeline::Workers::_reap($_) for keys %$pids;
         close $_->{socket} for @{ $self->{workers} };
         @$self{qw(workers owner)} = ([], undef);
