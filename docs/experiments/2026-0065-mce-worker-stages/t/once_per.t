@@ -21,7 +21,7 @@ sub all_reaped () {
 # the key's "lookup".
 sub logged_lookup ($log, $wait = 0) {
     return sub ($key) {
-        open my $fh, '>>', $log or die $!;
+        open my $fh, '>>', "$log.$$" or die $!;
         say { $fh } $key;
         close $fh;
         sleep(ref $wait ? $wait->($key) : $wait);
@@ -30,9 +30,13 @@ sub logged_lookup ($log, $wait = 0) {
 }
 
 
+# Each worker writes its own file, $log.PID: on Windows, workers are
+# threads of one process, and their appends to one file lost lines.
 sub logged ($log) {
-    open my $fh, '<', $log or return ();
-    return map { chomp; $_ } <$fh>;
+    return map {
+        open my $fh, '<', $_ or die $!;
+        map { chomp; $_ } <$fh>
+    } glob "$log.*";
 }
 
 
@@ -81,7 +85,8 @@ subtest 'distinct keys concurrently' => sub {
     my $start = time;
     my @got   = Ekorn::Pipeline->new(
         once_per(
-            sub { $_->{postcode} }, 10, sub { sleep 0.2; "geo:$_" }, join => $enrich)
+            sub { $_->{postcode} }, 10, sub { sleep 0.2; "geo:$_" }, join => $enrich,
+        )
     )->(@rows);
     my $took = time - $start;
     is scalar @got, 100, 'every row';
@@ -93,12 +98,10 @@ subtest 'distinct keys concurrently' => sub {
 
 subtest 'unordered: a slow key holds up only its own values' => sub {
     my $slow = sub ($key) { $key eq 'PC1' ? 0.5 : 0.02 };
-    my @got  = Ekorn::Pipeline->new(
-        once_per(
-            sub { $_->{postcode} }, 4, logged_lookup("$dir/any.log", $slow),
-            join => $enrich,        ordered => 0,
-        )
-    )->(@rows);
+    my @got  = Ekorn::Pipeline->new(once_per(
+        sub { $_->{postcode} }, 4, logged_lookup("$dir/any.log", $slow),
+        join => $enrich,        ordered => 0,
+    ))->(@rows);
     is [sort { $a->{id} <=> $b->{id} } @got],
         [map { { %$_, geo => "geo:$_->{postcode}" } } @rows],
         'every row, enriched';
@@ -141,11 +144,10 @@ subtest 'errors and stops in the block' => sub {
 
 subtest 'values wait in bounded numbers behind a slow key' => sub {
     my $peak = 0;
-    my $p    = Ekorn::Pipeline->new(
-        once_per(
-            sub { $_ == 1 ? 'slow' : 'quick' },        2,
-            sub { sleep($_ eq 'slow' ? 0.3 : 0); $_ }, hold => 50)
-    );
+    my $p    = Ekorn::Pipeline->new(once_per(
+        sub { $_ == 1 ? 'slow' : 'quick' },        2,
+        sub { sleep($_ eq 'slow' ? 0.3 : 0); $_ }, hold => 50,
+    ));
     my $feed = $p->feed;
     my $out  = 0;
     for my $i (1 .. 500) {
@@ -160,17 +162,20 @@ subtest 'values wait in bounded numbers behind a slow key' => sub {
 subtest 'context in the block: the first value with the key\'s' => sub {
     my $source = source {
         my $i = 0;
-        return {step => sub { $i < 4 ? ++$i : () }, context => 'COLS',
-            original => sub { "row $i" }};
+        return {
+            step     => sub { $i < 4 ? ++$i : () }, context => 'COLS',
+            original => sub { "row $i" },
+        };
     };
-    my @got = Ekorn::Pipeline->new(
-        once_per(
-            sub { $_ % 2 }, 2,
-            sub { [Ekorn::Pipeline::run_context(), result_original()] })
-    )->iterator($source)->all;
+    my @got = Ekorn::Pipeline->new(once_per(
+        sub { $_ % 2 }, 2,
+        sub { [Ekorn::Pipeline::run_context(), result_original()] },
+    ))->iterator($source)->all;
     is \@got,
-        [['COLS', 'row 1'], ['COLS', 'row 2'], ['COLS', 'row 1'],
-            ['COLS', 'row 2']],
+        [
+            ['COLS', 'row 1'], ['COLS', 'row 2'], ['COLS', 'row 1'],
+            ['COLS', 'row 2'],
+        ],
         'each value given its key\'s, from the first value that asked';
 };
 

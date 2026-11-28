@@ -93,8 +93,10 @@ sub in_workers ($n, $block, %options) {
                 die $job->{payload} if $job->{kind} eq 'err';    ## no critic (ErrorHandling::RequireCarping): the worker's error as it was
                 if ($job->{kind} eq 'stop') {
                     @pending = @finished = ();
-                    Ekorn::Pipeline::Stop->throw(@results,
-                        $job->{origin}->gives(@{ $job->{payload} }));
+                    Ekorn::Pipeline::Stop->throw(
+                        @results,
+                        $job->{origin}->gives(@{ $job->{payload} }),
+                    );
                 }
                 push @results, $job->{origin}->gives(@{ $job->{payload} });
             }
@@ -247,6 +249,7 @@ package Ekorn::Pipeline::Workers::Pool {
     # (D2).
     sub new ($class, $n, $block, %options) {
         return bless {
+            owner     => undef,                       # the process that started the workers
             n         => $n,
             block     => $block,
             init      => $options{init},
@@ -320,8 +323,13 @@ package Ekorn::Pipeline::Workers::Pool {
     # one. Values sent can't be taken back: a worker waiting in recv
     # holds the channel's lock, and the parent's recv_nb would wait for
     # it. The window bounds how many are run after a stop.
+    #
+    # Only the process that started them ends them. On Windows a worker
+    # is a clone of the parent, made mid-run, so as it leaves, its copy
+    # of the parent's run ends too, and would end the parent's pool.
     sub shut_down ($self, $how) {
         my $channel = $self->{channel} or return;
+        return unless $self->{owner} == $$;
         $channel->end;
         while (grep { $_->is_running } @{ $self->{workers} }) {
             1 while defined $channel->recv2_nb;
@@ -336,6 +344,7 @@ package Ekorn::Pipeline::Workers::Pool {
 
     sub _start ($self) {
         my $channel = $self->{channel} = MCE::Channel->new(impl => 'Mutex');
+        $self->{owner} = $$;
         STDOUT->flush;
         STDERR->flush;
         for (1 .. $self->{n}) {
@@ -424,7 +433,8 @@ sub _work ($block, $init, $init_args, $done, $channel) {
         $run->iterator($source)->all;
         eval { $channel->send2([$seq, $kind, $payload]); 1 }
             or $channel->send2([
-                $seq, err => "in_workers can't send back the results of value #$seq: $@"]);
+                $seq, err => "in_workers can't send back the results of value #$seq: $@",
+            ]);
     }
     $done->(@state) if $done;
     STDOUT->flush;

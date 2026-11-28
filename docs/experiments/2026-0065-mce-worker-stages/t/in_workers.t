@@ -21,9 +21,13 @@ sub all_reaped () {
 
 
 # The values a block was started on, as the workers logged them.
+# Each worker writes its own file, $log.PID: on Windows, workers are
+# threads of one process, and their appends to one file lost lines.
 sub started ($log) {
-    open my $fh, '<', $log or return ();
-    return map { chomp; $_ } <$fh>;
+    return map {
+        open my $fh, '<', $_ or die $!;
+        map { chomp; $_ } <$fh>
+    } glob "$log.*";
 }
 
 
@@ -62,7 +66,7 @@ subtest 'nothing forked for a run without values' => sub {
 subtest 'a stop after it cuts the work short, and kills the workers' => sub {
     my $log   = "$dir/take.log";
     my $block = sub ($x) {
-        open my $fh, '>>', $log or die $!;
+        open my $fh, '>>', "$log.$$" or die $!;
         say { $fh } $x;
         close $fh;
         sleep 0.05;
@@ -112,6 +116,9 @@ subtest 'a stop in the block stops the run, with its values' => sub {
 };
 
 subtest 'a worker that dies hard is an error, not a hang' => sub {
+    skip_all
+        'POSIX::_exit in a worker ends the whole program on Windows, where workers are threads'
+        if $^O eq 'MSWin32';
     my $block = sub ($x) { POSIX::_exit(3) if $x == 2; $x };
     my $died  = dies { Ekorn::Pipeline->new(in_workers(2, $block))->(1 .. 6) };
     like $died, qr( worker\ \d+\ exited\ with\ \d+\ values?\ in\ flight )x,
@@ -142,20 +149,21 @@ subtest
     sub {
         my $log  = "$dir/init.log";
         my $init = sub ($path, $greeting) {
-            open my $fh, '>>', $path or die $!;
+            open my $fh, '>>', "$path.$$" or die $!;
             say { $fh } "init $$";
             close $fh;
             return ($greeting, $$);
         };
         my $done = sub ($greeting, $pid) {
-            open my $fh, '>>', $log or die $!;
+            open my $fh, '>>', "$log.$$" or die $!;
             say { $fh } "done $pid";
             close $fh;
         };
         my $block = sub ($x, $greeting, $pid) { "$greeting $x" };
         my @got   = Ekorn::Pipeline->new(
             in_workers(
-                3, $block, init => $init, init_args => [$log, 'hello'], done => $done)
+                3, $block, init => $init, init_args => [$log, 'hello'], done => $done,
+            )
         )->(1 .. 12);
         is \@got, [map { "hello $_" } 1 .. 12],
         'the block given what init returned';
@@ -191,7 +199,8 @@ subtest 'values and results that can\'t cross a process' => sub {
             2,
             sub {
                 sub { 1 }
-            }))->(1)
+            },
+        ))->(1)
     },
         qr( can't\ send\ back\ the\ results\ of\ value\ \#0 )x,
         'a code reference returned';
@@ -267,7 +276,7 @@ subtest 'the block sees where its value stands, as it would in the stage' =>
                 'an iterator with a context and originals',
                 sub ($s) {
                     Ekorn::Pipeline->new($s)->iterator(numbers_with_originals())->all;
-                }
+                },
             ],
             ['a pushed run', sub ($s) { Ekorn::Pipeline->new($s)->(1 .. 3) }],
             [
@@ -276,7 +285,7 @@ subtest 'the block sees where its value stands, as it would in the stage' =>
                     Ekorn::Pipeline->new($and_two_more, $s)
                     ->iterator(numbers_with_originals())
                     ->all;
-                }
+                },
             ],
             [
                 'after a stage that drops some',
@@ -284,7 +293,7 @@ subtest 'the block sees where its value stands, as it would in the stage' =>
                     Ekorn::Pipeline->new(sub { $_ == 2 ? () : $_ }, $s)
                     ->iterator(numbers_with_originals())
                     ->all;
-                }
+                },
             ],
             [
                 'fed, from inside a stage of a run with a context',
@@ -306,8 +315,10 @@ subtest 'the block sees where its value stands, as it would in the stage' =>
             is $but_number->($run->(in_workers(2, $where))),
             $but_number->($run->($where)), "$name: context, ending and original";
             my @arrived;
-            my $then = Ekorn::Pipeline->new(sub { push @arrived, result_number(); $_ },
-                in_workers(2, $where));
+            my $then = Ekorn::Pipeline->new(
+                sub { push @arrived, result_number(); $_ },
+                in_workers(2, $where),
+            );
             is [map { $_->[3] } $run->($then)], \@arrived,
             "$name: the number when the value arrived";
         }
@@ -331,9 +342,10 @@ subtest 'a run inside the block counts its own, and leaves the outer count' =>
 subtest 'a context that can\'t cross a process is left behind' => sub {
     open my $fh, '<', $0 or die $!;
     my @arrived;
-    my @got
-        = Ekorn::Pipeline->new(sub { push @arrived, result_number(); $_ },
-            in_workers(2, $where))
+    my @got = Ekorn::Pipeline->new(
+        sub { push @arrived, result_number(); $_ },
+        in_workers(2, $where),
+        )
         ->iterator(numbers_with_originals($fh))
         ->all;
     is [map { $_->[1] } @got], [undef, undef, undef], 'undef for the context';
@@ -384,18 +396,23 @@ subtest 'unordered: drops, many, and the flush' => sub {
 subtest 'unordered: errors and stops' => sub {
     my $died = dies {
         Ekorn::Pipeline->new(in_workers_any(
-            4, sub { die "bad $_\n" if $_ == 5; $_ }))->(1 .. 20)
+            4, sub { die "bad $_\n" if $_ == 5; $_ },))->(1 .. 20)
     };
     like $died, qr( bad\ 5 )x, 'the worker\'s error';
     my @got = Ekorn::Pipeline->new(
         in_workers_any(1, sub { $_ == 4 ? Stop('last') : $_ }))->(1 .. 50);
     is \@got, [1, 2, 3, 'last'],
         'one worker: the values before the stop, then its own';
-    my $hard = dies {
-        Ekorn::Pipeline->new(in_workers_any(
-            2, sub { POSIX::_exit(3) if $_ == 2; $_ }))->(1 .. 6)
-    };
-    like $hard, qr( worker\ \d+\ exited )x, 'a worker that dies hard';
+SKIP:
+    {
+        skip 'POSIX::_exit in a worker ends the whole program on Windows', 1
+            if $^O eq 'MSWin32';
+        my $hard = dies {
+            Ekorn::Pipeline->new(in_workers_any(
+                2, sub { POSIX::_exit(3) if $_ == 2; $_ },))->(1 .. 6)
+        };
+        like $hard, qr( worker\ \d+\ exited )x, 'a worker that dies hard';
+    }
     ok all_reaped(), 'every worker reaped';
 };
 
@@ -404,8 +421,7 @@ subtest 'unordered: each result with its own value\'s context' => sub {
         sleep rand 0.05;
         [$x, Ekorn::Pipeline::run_context(), result_original()];
     };
-    my @got
-        = Ekorn::Pipeline->new(in_workers_any(3, $block))
+    my @got = Ekorn::Pipeline->new(in_workers_any(3, $block))
         ->iterator(numbers_with_originals())
         ->all;
     is [sort { $a->[0] <=> $b->[0] } @got],
@@ -419,8 +435,10 @@ subtest 'unordered: fed, and nested in itself' => sub {
     is [sort { $a <=> $b } @got], [2, 4, 6, 8, 10],
         'fed, by the close at the latest';
     my $inner = Ekorn::Pipeline->new(in_workers_any(2, sub { $_ + 1 }));
-    my $outer = Ekorn::Pipeline->new(in_workers_any(3, sub ($x)
-            { [sort { $a <=> $b } $inner->($x, $x * 10)] }));
+    my $outer = Ekorn::Pipeline->new(in_workers_any(
+        3, sub ($x)
+        { [sort { $a <=> $b } $inner->($x, $x * 10)] },
+    ));
     is [sort { $a->[0] <=> $b->[0] } $outer->(1 .. 4)],
         [[2, 11], [3, 21], [4, 31], [5, 41]], 'workers running workers';
     ok all_reaped(), 'every worker reaped';
