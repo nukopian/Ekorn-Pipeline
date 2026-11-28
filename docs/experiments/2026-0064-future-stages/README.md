@@ -61,7 +61,13 @@ no fork and runs as it is on Windows: forty pages at once, in order;
 how many connections the client opens; unordered, and cut short by a
 `take`.
 
-Each passes on Perl 5.36 and 5.44, on macOS.
+Each passes on Perl 5.36 and 5.44 on macOS, and on 5.36 and 5.42 on
+Linux and on Windows, with Strawberry Perl (run 46169431771, on
+009410d88b055741066a92592272b84f88b23150), with Future 0.54,
+Future::AsyncAwait 0.71, IO::Async 0.805, Net::Async::HTTP 0.50 and
+Net::Async::HTTP::Server 0.15. On Windows, forty pages of 100 ms took
+0.37 s, and fifty timers of 100 ms, ten at a time, 0.52 s: the stage,
+the loop and the server need nothing Windows lacks.
 
 ## Measured, on Perl 5.36
 
