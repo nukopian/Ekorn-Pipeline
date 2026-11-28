@@ -3,32 +3,48 @@ use experimental qw(try);
 
 package Ekorn::Pipeline::Futures;
 
-# A prototype: stages running a block for each value that returns a
-# Future, keeping several in flight in one process, while the stage
-# waits on them. For I/O, such as HTTP requests, through a library
-# giving Futures: Net::Async::HTTP, or anything on IO::Async.
+# A prototype: stages running a block for each value that returns
+# something to await, keeping several in flight in one process, while
+# the stage waits on them. For I/O, such as HTTP requests, through a
+# library giving Futures or promises: Net::Async::HTTP, anything on
+# IO::Async, or Mojo::UserAgent.
 #
 # - in_futures($n, $block): results in the order the values came;
-# - in_futures_any($n, $block): results as their Futures are ready.
+# - in_futures_any($n, $block): results as they're ready.
 #
-# The stage knows no event loop. It waits by awaiting a Future, which a
-# Future tied to a loop, such as IO::Async::Future, does by running its
-# loop; the run itself stays synchronous.
+# The stage knows no event loop, and no one class. It takes whatever
+# Future::AsyncAwait can await: a Future, such as IO::Async::Future, or
+# a Mojo::Promise, through the methods await uses (AWAIT_IS_READY,
+# AWAIT_ON_READY, AWAIT_GET, AWAIT_WAIT and AWAIT_CLONE), and waits by
+# AWAIT_WAIT, which runs the loop it's tied to. The run itself stays
+# synchronous.
 
 use Carp                     qw(croak);
 use Exporter                 qw(import);
 use Future                   ();
 use Scalar::Util             qw(blessed);
 use Ekorn::Pipeline::Context qw(kept_origin);
+use Ekorn::Pipeline::Errors  ();
 use Ekorn::Pipeline::Gather  qw(gather);
 use Ekorn::Pipeline::Stop    ();
 
-our $VERSION   = 'v0.0.1';
+our $VERSION   = 'v0.0.2';
 our @EXPORT_OK = qw(in_futures in_futures_any);
 
+# Croak at the line that called Ekorn::Pipeline.
+our @CARP_NOT = @Ekorn::Pipeline::Errors::INTERNAL;
 
-# As in_futures, passing each value's results on as soon as its Future
-# is ready, so one slow value holds up none of the rest.
+my @AWAIT = map { "AWAIT_$_" } qw(IS_READY ON_READY GET WAIT CLONE DONE);
+
+
+# Whether it's something to await, as Future::AsyncAwait would.
+sub _awaitable ($thing) {
+    return blessed $thing && !grep { !$thing->can($_) } @AWAIT;
+}
+
+
+# As in_futures, passing each value's results on as soon as they're
+# ready, so one slow value holds up none of the rest.
 sub in_futures_any ($n, $block, %options) {
     return in_futures($n, $block, %options, ordered => 0);
 }
@@ -45,50 +61,77 @@ sub in_futures ($n, $block, %options) {
         my @ready;      # ready jobs, in the order they became ready
 
         # Call the block in the stage, as a stage would, so it sees the
-        # value's context, until its first await. What it returns is a
-        # Future, or else its results; what it throws, a failed Future,
-        # so an error or a stop takes its turn among the results.
+        # value's context, until its first await. What it returns is
+        # awaited, or else is its results; what it throws, a failed
+        # Future, so an error or a stop takes its turn among the results.
         my $start = sub ($value) {
             my $job = {origin => kept_origin};
-            my $future;
+            my $awaited;
             try {
                 local $_ = $value;
                 my @returned = $block->($value);
-                $future
-                    = @returned == 1 && blessed $returned[0] && $returned[0]->isa('Future')
+                $awaited
+                    = @returned == 1 && _awaitable($returned[0])
                     ? $returned[0]
                     : Future->done(@returned);
             }
             catch ($e) {
-                $future = Future->fail($e);
+                $awaited = Future->fail($e);
             }
-            $job->{future} = $future;
+            $job->{awaited} = $awaited;
             push @pending, $job;
-            $future->on_ready(sub { push @ready, $job });
+            $awaited->AWAIT_ON_READY(sub (@) { push @ready, $job });
             return;
         };
+
+        my $is_ready = sub ($job) { $job->{awaited}->AWAIT_IS_READY };
 
         # The next ready job whose results may go on: ordered, the
         # oldest, once it's ready; otherwise, the first to be ready.
         my $next_ready
             = $ordered
-            ? sub () { @pending && $pending[0]{future}->is_ready ? $pending[0] : undef }
+            ? sub () { @pending && $is_ready->($pending[0]) ? $pending[0] : undef }
             : sub () { $ready[0] };
 
-        # Wait for a job that may go on: the oldest, ordered; otherwise,
-        # any, through copies, as wait_any cancels those it didn't need.
-        my $wait = sub () {
-            return if $next_ready->() || !@pending;
-            if ($ordered) {
-                $pending[0]{future}->await;
-                return;
+        # Wait on what's given, by its own loop. Mojo's loop, already
+        # running, as in a callback of it, can't be run again from
+        # inside: a Future tied to it croaks, and a Mojo::Promise returns
+        # at once, warning, still waiting, so the run would spin. So a
+        # Mojo::Promise's loop is asked first, and what's still waiting
+        # after any other croaks, naming why. IO::Async's runs again.
+        my $running = q(Can't wait for a result: its event loop is already running, )
+            . 'and a pipeline runs synchronously inside it';
+        my $wait_on = sub ($awaited) {
+            croak $running if $awaited->can('ioloop') && $awaited->ioloop->is_running;
+            try { $awaited->AWAIT_WAIT }
+            catch ($e) {
+                # Its own failure, taken in its turn, unless it's still waiting.
+                croak $running unless $awaited->AWAIT_IS_READY;
             }
-            Future->wait_any(map { $_->{future}->without_cancel } @pending)->await;
+            croak $running unless $awaited->AWAIT_IS_READY;
             return;
         };
 
+        # Wait for a job that may go on: the oldest, ordered; otherwise,
+        # any, by a new one of the oldest's kind, made ready by the first
+        # of them to be.
+        my $wait = sub () {
+            return                                  if $next_ready->() || !@pending;
+            return $wait_on->($pending[0]{awaited}) if $ordered;
+            my $any = $pending[0]{awaited}->AWAIT_CLONE;
+            for my $job (grep { !$is_ready->($_) } @pending) {
+                $job->{awaited}
+                    ->AWAIT_ON_READY(sub (@) { $any->AWAIT_DONE unless $any->AWAIT_IS_READY });
+            }
+            return $wait_on->($any);
+        };
+
+        # Futures are cancelled; a Mojo::Promise can't be, and is left
+        # to settle, unheeded, as its loop next runs.
         my $cancel = sub () {
-            $_->{future}->cancel for grep { !$_->{future}->is_ready } @pending;
+            for my $job (grep { !$is_ready->($_) } @pending) {
+                $job->{awaited}->cancel if $job->{awaited}->can('cancel');
+            }
             @pending = @ready = ();
             return;
         };
@@ -99,19 +142,20 @@ sub in_futures ($n, $block, %options) {
         my $take = sub () {
             my @results;
             while (my $job = $next_ready->()) {
-                my $future = $job->{future};
-                return @results if $future->is_failed && @results;
+                my($failed, $e, @got);
+                try { @got = $job->{awaited}->AWAIT_GET }
+                catch ($caught) { ($failed, $e) = (1, $caught) }
+                return @results if $failed && @results;
                 @pending = grep { $_ != $job } @pending;
                 @ready   = grep { $_ != $job } @ready;
-                if ($future->is_failed) {
-                    my($e) = $future->failure;
+                if ($failed) {
                     $cancel->();
                     Ekorn::Pipeline::Stop->throw(@results,
                         $job->{origin}->gives(@$e[1 .. $#$e]))
                         if $e isa 'Ekorn::Pipeline::Stop';
                     die $e;    ## no critic (ErrorHandling::RequireCarping): the block's error as it was
                 }
-                push @results, $job->{origin}->gives($future->get);
+                push @results, $job->{origin}->gives(@got);
             }
             return @results;
         };

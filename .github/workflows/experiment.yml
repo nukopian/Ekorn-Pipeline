@@ -37,5 +37,7 @@ jobs:
             IO::Async
             Net::Async::HTTP
             Net::Async::HTTP::Server
+            Mojolicious
+            Future::Mojo
       - name: prove
         run: prove -v -l -Idocs/experiments/2026-0064-future-stages/lib docs/experiments/2026-0064-future-stages/t

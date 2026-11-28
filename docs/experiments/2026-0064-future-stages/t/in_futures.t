@@ -186,4 +186,15 @@ subtest 'iterated, and pushed' => sub {
         [101 .. 105], 'all';
 };
 
+subtest "inside IO::Async's running loop, which runs again" => sub {
+    my @got;
+    $loop->later(sub {
+        @got = Ekorn::Pipeline->new(in_futures(4, sub ($x) { after(0.01, $x) }))
+            ->(1 .. 10);
+        $loop->stop;
+    });
+    $loop->run;
+    is \@got, [1 .. 10], 'every result, from inside a callback of the loop';
+};
+
 done_testing;
