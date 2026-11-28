@@ -236,6 +236,7 @@ sub once_per ($key_of, $n, $block, %options) {
 package Ekorn::Pipeline::Workers::Pool {
 
     use Carp         qw(croak);
+    use Storable     ();
     use MCE::Channel ();
     use MCE::Child   ();
     use Time::HiRes  ();
@@ -269,12 +270,15 @@ package Ekorn::Pipeline::Workers::Pool {
         $self->_start unless $self->{channel};
         my $seq = $self->{seq}++;
         # A context or an original that can't cross, such as a handle, is
-        # left behind, and the block sees undef for both.
-        eval { $self->{channel}->send([$seq, $value, $where]); 1 } or eval {
-            $self->{channel}
-                ->send([$seq, $value, {%$where, context => undef, original => undef}]);
-            1;
-        } or croak "in_workers can't send value #$seq to a worker: $@";
+        # left behind, and the block sees undef for both. Frozen here, and
+        # sent as a string, so what can't cross fails before the channel
+        # sees it: on Windows, a code reference given to MCE's channel to
+        # freeze ended the whole program.
+        my $frame = eval { Storable::nfreeze([$seq, $value, $where]) } // eval {
+            Storable::nfreeze([$seq, $value, {%$where, context => undef, original => undef}
+            ]);
+        } // croak "in_workers can't send value #$seq to a worker: $@";
+        $self->{channel}->send($frame);
         $self->{tags}{$seq} = $tag;
         $self->{sent}++;
         return;
@@ -293,8 +297,8 @@ package Ekorn::Pipeline::Workers::Pool {
         my @replies;
         my $wait = 0.0005;
         while (1) {
-            while (my $reply = $self->{channel}->recv2_nb) {
-                my($seq, $kind, $payload) = @$reply;
+            while (defined(my $frame = $self->{channel}->recv2_nb)) {
+                my($seq, $kind, $payload) = @{ Storable::thaw($frame) };
                 if (!defined $seq) {    # a worker that couldn't start
                     croak "in_workers' worker couldn't be set up: $payload";
                 }
@@ -392,7 +396,7 @@ sub _work ($block, $init, $init_args, $done, $channel) {
     if ($init) {
         @state = eval { $init->(@$init_args) };
         if (my $error = $@) {
-            $channel->send2([undef, err => "$error"]);
+            $channel->send2(Storable::nfreeze([undef, err => "$error"]));
             return;
         }
     }
@@ -427,14 +431,15 @@ sub _work ($block, $init, $init_args, $done, $channel) {
         return {step => sub { $given++ ? () : 1 }, context => $where->{context}};
     });
     my $run = Ekorn::Pipeline->new($stage);
-    while (defined(my $job = $channel->recv)) {
-        (my $seq, $value, $where) = @$job;
+    while (defined(my $frame = $channel->recv)) {
+        (my $seq, $value, $where) = @{ Storable::thaw($frame) };
         ($kind, $payload) = (err => "in_workers' worker ran nothing for value #$seq\n");
         $run->iterator($source)->all;
-        eval { $channel->send2([$seq, $kind, $payload]); 1 }
-            or $channel->send2([
-                $seq, err => "in_workers can't send back the results of value #$seq: $@",
-            ]);
+        my $reply
+            = eval { Storable::nfreeze([$seq, $kind, $payload]) }
+            // Storable::nfreeze([
+                $seq, err => "in_workers can't send back the results of value #$seq: $@"]);
+        $channel->send2($reply);
     }
     $done->(@state) if $done;
     STDOUT->flush;
