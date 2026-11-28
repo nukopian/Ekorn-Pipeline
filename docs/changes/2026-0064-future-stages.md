@@ -1,6 +1,6 @@
 # 2026-0064. Stages that wait on Futures and promises, for concurrent I/O
 
-**Status:** open
+**Status:** in progress
 
 **Decisions:** D1 settled: whatever `await` takes, through its
 `AWAIT_` methods. D2 settled: not inside a running loop, croaking, for
@@ -9,6 +9,9 @@ its first `await`, as a rule in the docs. D4 settled: `$n` counts what's
 pending, results held for their turn included. D5 settled: limits to a
 host are the HTTP client's. D6 settled: its own repository,
 Ekorn-Pipeline-Futures.
+
+**Started:** 2026-11-28, in Ekorn-Pipeline-Futures
+877b94be6b9b1ebb87799efd7f138cce5fdd90c8
 
 **Origin:** roadmap, added 2026-11-28, split from 2026-0059, whose
 forked workers Windows can't run (Ekorn-Pipeline
@@ -117,3 +120,50 @@ day.
   public and empty, the same day, and has this session keep control of
   it, and of the distribution, until it can stand alone with its own
   roadmap; until then its decisions stay here.
+
+## The plan
+
+**What:** Ekorn-Pipeline-Futures, a distribution of its own, in
+https://github.com/nukopian/Ekorn-Pipeline-Futures, with the module
+Ekorn::Pipeline::Futures and its stages `in_futures` and
+`in_futures_any`, as D1 to D6 settled, run from this session until Iain
+says it stands alone.
+
+**Why:** concurrent I/O beside a call, pages, REST calls and
+asynchronous drivers, in one process, on any loop `await` knows,
+Windows included, with nothing of the function changed.
+
+**Steps:**
+
+1. Set the repository up from the prototype: its `CLAUDE.md` importing
+   the shared practice, Minilla's files, `cpanfile`, `Changes`,
+   `README.pod`, the module with its POD, the tests, and CI on Linux,
+   Windows, without the recommended modules, style and secrets.
+2. Add the tests D1 names: the stages beside ones that hold values
+   back, split, stop, die and nest, read every way.
+3. Get every CI job green, Windows included.
+4. Coverage, with floors, as Ekorn's.
+5. A wash-up, then a first release, which Iain agrees, after
+   `minil dist` and the tarball read.
+
+**Done when:** Ekorn-Pipeline-Futures v0.1.0 is on CPAN, with every CI
+job green, and this item leaves the roadmap.
+
+## What happened
+
+- **Set up, 2026-11-28** (Ekorn-Pipeline-Futures
+  877b94be6b9b1ebb87799efd7f138cce5fdd90c8): steps 1 and 2 in its first
+  commit. Its `CLAUDE.md` imports the practice, as Iain asked, and says
+  how it's run from here; its `TODO.md` holds the steps before a first
+  release. The working copy signs with SSH, as Ekorn's does, set in its
+  local git config.
+- **A bug the prototype had,** found by step 2's new `t/00-plain.t`,
+  which needs nothing but Future: Future's `AWAIT_ON_READY` doesn't call
+  back for a Future already ready, as `await` asks it only of what's
+  pending, so `in_futures_any` given one waited forever, then croaked.
+  A ready one now goes straight on. The prototype's tests missed it, as
+  every Future they gave became ready later.
+- **D2's message, for Iain:** a plain Future tied to no loop, still
+  waiting after its wait, croaks "its event loop is already running",
+  which isn't why. D2 settled the one message for both cases; a second,
+  for what nothing can make ready, would be a change to D2.

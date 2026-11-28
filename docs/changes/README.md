@@ -90,7 +90,7 @@ Newest id first.
 - [Stages that run each value in a worker
   process](2026-0065-mce-worker-stages.md), roadmap 2026-0065: open.
 - [Stages that wait on Futures and promises, for concurrent
-  I/O](2026-0064-future-stages.md), roadmap 2026-0064: open.
+  I/O](2026-0064-future-stages.md), roadmap 2026-0064: in progress.
 - [The README, for readers who know transducers or
   streams](2026-0063-transducers-and-streams.md), roadmap 2026-0063: shipped, unreleased.
 - [Tests that try to break each promise](2026-0062-tests-that-try-each-promise.md),

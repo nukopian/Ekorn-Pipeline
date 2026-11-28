@@ -41,7 +41,29 @@ dropped is deleted, and the commit that drops it names its id.
 
 ## Now
 
-Nothing yet.
+### 2026-0064. Stages that wait on Futures, for concurrent I/O
+
+Added 2026-11-28. **Size:** L (5). Split from 2026-0059, whose stages
+forked their workers, which Windows can't do as Unix does.
+
+A stage whose block returns a Future or a promise, such as an `async
+sub` made with Future::AsyncAwait, keeping up to `$n` in flight and
+passing their results on in the order the values came, or as they
+finish, while it drives an event loop: many requests at once, in one
+process, for pages, REST calls and asynchronous database drivers. Its
+own distribution, on Ekorn's protocols; the run stays synchronous. It
+holds values back, so says where each came from (2026-0060), and
+would give results as they're ready with 2026-0061. Prototyped on the
+branch `experiment/2026-0064-future-stages`, on IO::Async and Mojo,
+Windows included, and now a distribution of its own,
+[Ekorn-Pipeline-Futures](https://github.com/nukopian/Ekorn-Pipeline-Futures),
+run from this session; [its record](docs/changes/2026-0064-future-stages.md)
+has the decisions and the plan.
+
+**Decisions:** D1 to D5 settled: whatever `await` takes; not inside a
+running loop; context read before the first `await`; `$n` counts what's
+pending; limits to a host are the client's. D6 settled: its own
+repository, Ekorn-Pipeline-Futures.
 
 ## Next
 
@@ -70,28 +92,6 @@ inputs, and again as its input runs out, before its flush. Out of
 2026-0060's D18, with DBIx-Squirrel's two conditions: something a
 stage declares, so a feed's push of nothing still runs nothing for
 other stages, and the error's message kept.
-
-### 2026-0064. Stages that wait on Futures, for concurrent I/O
-
-Added 2026-11-28. **Size:** L (5). Split from 2026-0059, whose stages
-forked their workers, which Windows can't do as Unix does.
-
-A stage whose block returns a Future or a promise, such as an `async
-sub` made with Future::AsyncAwait, keeping up to `$n` in flight and
-passing their results on in the order the values came, or as they
-finish, while it drives an event loop: many requests at once, in one
-process, for pages, REST calls and asynchronous database drivers. Its
-own distribution, on Ekorn's protocols; the run stays synchronous. It
-holds values back, so says where each came from (2026-0060), and
-would give results as they're ready with 2026-0061. Prototyped on the
-branch `experiment/2026-0064-future-stages`, on IO::Async and Mojo,
-Windows included; [its record](docs/changes/2026-0064-future-stages.md)
-has the decisions.
-
-**Decisions:** D1 to D5 settled: whatever `await` takes; not inside a
-running loop; context read before the first `await`; `$n` counts what's
-pending; limits to a host are the client's. D6 settled: its own
-repository, Ekorn-Pipeline-Futures.
 
 ### 2026-0065. Stages that run each value in a worker process
 
