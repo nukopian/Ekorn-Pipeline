@@ -15,9 +15,12 @@ use Work;
 my $dir = tempdir(CLEANUP => 1);
 
 
-# Every worker started so far has been reaped.
+# Every worker started so far has been reaped, by waitpid's answer, kept
+# by the pool: kill 0 can't say on Windows, where a pid is soon
+# another process's.
 sub all_reaped () {
-    return !grep { kill 0, $_ } @Ekorn::Pipeline::Workers::FORKED;
+    return !grep { ($Ekorn::Pipeline::Workers::REAPED{$_} // 0) != $_ }
+        @Ekorn::Pipeline::Workers::FORKED;
 }
 
 
@@ -81,7 +84,7 @@ subtest 'a stop after it cuts the work short' => sub {
     };
     my @got = Ekorn::Pipeline->new(
         in_workers(
-            4, 'Work::logged', init => 'Work::log_path', init_args => [$log]
+            4, 'Work::logged', init => 'Work::log_path', init_args => [$log],
         ),
         take(3),
     )->iterator($source)->all;
@@ -92,16 +95,18 @@ subtest 'a stop after it cuts the work short' => sub {
 };
 
 subtest 'errors and stops in the block, in their turn' => sub {
-    like dies { Ekorn::Pipeline->new(in_workers(
-            4, 'Work::bad_at_five'))->(1 .. 20) }, qr( bad\ 5 )x, 'the error';
+    like dies {
+        Ekorn::Pipeline->new(in_workers(4, 'Work::bad_at_five',))->(1 .. 20)
+    }, qr( bad\ 5 )x, 'the error';
     is [Ekorn::Pipeline->new(in_workers(3, 'Work::stop_at_four'))->(1 .. 50)],
         [1, 2, 3, 'last'], 'the stop';
     ok all_reaped(), 'every worker reaped';
 };
 
 subtest 'a worker that dies hard is that value\'s error' => sub {
-    like dies { Ekorn::Pipeline->new(in_workers(
-            2, 'Work::exits_at_two'))->(1 .. 6) },
+    like dies {
+        Ekorn::Pipeline->new(in_workers(2, 'Work::exits_at_two',))->(1 .. 6)
+    },
         qr( worker\ -?\d+\ exited,\ status\ \d+,\ with\ value\ \#1 )x,
         'says which value';
     ok all_reaped(), 'every worker reaped';
@@ -120,11 +125,10 @@ subtest 'what can\'t cross' => sub {
 
 subtest 'each worker set up once, given arguments; done as it leaves' => sub {
     my $log = "$dir/init.log";
-    my @got = Ekorn::Pipeline->new(
-        in_workers(
-            3, 'Work::greet', init => 'Work::log_init', init_args => [$log, 'hello'],
-            done => 'Work::log_done')
-    )->(1 .. 12);
+    my @got = Ekorn::Pipeline->new(in_workers(
+        3, 'Work::greet', init => 'Work::log_init', init_args => [$log, 'hello'],
+        done => 'Work::log_done',
+    ))->(1 .. 12);
     is \@got, [map { "hello $_" } 1 .. 12],
         'the block given what init returned';
     my @lines = logged($log);
@@ -133,7 +137,7 @@ subtest 'each worker set up once, given arguments; done as it leaves' => sub {
     is scalar(grep { m( \A done\ )x } @lines), 3, 'done once in each';
     like dies {
         Ekorn::Pipeline->new(in_workers(
-            2, 'Work::same', init => 'Work::no_database'))->(1 .. 5)
+            2, 'Work::same', init => 'Work::no_database',))->(1 .. 5)
     },
         qr( worker\ couldn't\ be\ set\ up:\ no\ database )x,
         'a failed init is the run\'s error';
@@ -150,8 +154,7 @@ subtest 'the block sees where its value stands' => sub {
             context  => {file => 'f.txt'},
         };
     };
-    my @got
-        = Ekorn::Pipeline->new(in_workers(2, 'Work::where'))
+    my @got = Ekorn::Pipeline->new(in_workers(2, 'Work::where'))
         ->iterator($source)
         ->all;
     is [map { $_->[1]{file} } @got], ['f.txt', 'f.txt', 'f.txt'],
@@ -174,11 +177,13 @@ subtest 'unordered: as they finish' => sub {
 subtest 'each result says where it came from, after the stage' => sub {
     is [
         Ekorn::Pipeline->new(
-            in_workers_any(3, 'Work::jittery'), sub { result_original . '=' . $_ }
+            in_workers_any(3, 'Work::jittery'), sub { result_original . '=' . $_ },
         )->(1 .. 9)]
         ->@*, 9, 'nine';
-    my @got = Ekorn::Pipeline->new(in_workers_any(3, 'Work::jittery'),
-        sub { result_original . '=' . $_ })->(1 .. 9);
+    my @got = Ekorn::Pipeline->new(
+        in_workers_any(3, 'Work::jittery'),
+        sub { result_original . '=' . $_ },
+    )->(1 .. 9);
     is [sort @got], [sort map { "$_=" . $_ * 10 } 1 .. 9],
         'each its own value\'s';
 };

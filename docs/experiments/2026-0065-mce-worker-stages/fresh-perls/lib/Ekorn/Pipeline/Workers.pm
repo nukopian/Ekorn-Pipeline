@@ -34,6 +34,17 @@ our @EXPORT_OK = qw(in_workers in_workers_any once_per);
 # For tests: the pids of every worker started.
 our @FORKED;
 
+# For tests: the pids of every worker reaped, with waitpid's answer, as
+# kill 0 can't say on Windows, where a pid is soon another process's.
+our %REAPED;
+
+
+sub _reap ($pid) {
+    my $got = waitpid $pid, 0;
+    $REAPED{$pid} = $got;
+    return;
+}
+
 
 sub _check_pool_args ($n, $block, $window, %options) {
     croak 'Expected a number of workers of 1 or more'
@@ -326,11 +337,12 @@ package Ekorn::Pipeline::Workers::Pool {
                 push @replies, [$job->{tag}, $kind, $payload];
             }
             else {
-                waitpid $worker->{pid}, 0;
+                Ekorn::Pipeline::Workers::_reap($worker->{pid});
                 push @replies,
-                    [$job->{tag},
-                    err =>
-                        "in_workers' worker $worker->{pid} exited, status $?, with value #$job->{seq}\n"
+                    [
+                        $job->{tag},
+                        err =>
+                        "in_workers' worker $worker->{pid} exited, status $?, with value #$job->{seq}\n",
                     ];
                 $self->{workers} = [grep { $_ != $worker } @{ $self->{workers} }];
             }
@@ -353,7 +365,7 @@ package Ekorn::Pipeline::Workers::Pool {
                 if defined $worker->{busy} || ($how ne 'done' && @{ $self->{queue} });
             close $worker->{socket};
         }
-        waitpid $_->{pid}, 0 for @workers;
+        Ekorn::Pipeline::Workers::_reap($_->{pid}) for @workers;
         @$self{qw(workers queue owner)} = ([], [], undef);
         $self->{select} = IO::Select->new;
         return;
@@ -390,10 +402,10 @@ package Ekorn::Pipeline::Workers::Pool {
     sub _start ($self) {
         my $setup = eval { nfreeze($self->{setup}) }
             // croak "in_workers can't send its init_args to a worker: $@";
-        my $listener
-            = IO::Socket::INET->new(Listen => 128, LocalAddr => '127.0.0.1',
-                LocalPort => 0, Proto => 'tcp',)
-            or croak "in_workers can't listen for its workers: $!";
+        my $listener = IO::Socket::INET->new(
+            Listen    => 128, LocalAddr => '127.0.0.1',
+            LocalPort => 0,   Proto     => 'tcp',
+        ) or croak "in_workers can't listen for its workers: $!";
         my $port    = $listener->sockport;
         my $token   = join '', map { sprintf '%04x', int rand 65536 } 1 .. 8;
         my @command = (
@@ -456,7 +468,7 @@ package Ekorn::Pipeline::Workers::Pool {
 
     sub _abandon ($self, $pids) {
         kill 'KILL', keys %$pids;
-        waitpid $_, 0 for keys %$pids;
+        Ekorn::Pipeline::Workers::_reap($_) for keys %$pids;
         close $_->{socket} for @{ $self->{workers} };
         @$self{qw(workers owner)} = ([], undef);
         return;
@@ -497,10 +509,10 @@ sub _where () {
 # block, before the inner run sees it, and sent back as it was.
 sub _worker () {
     my($port, $token) = @ARGV;
-    my $socket
-        = IO::Socket::INET->new(PeerAddr => '127.0.0.1', PeerPort => $port,
-            Proto => 'tcp')
-        or die "in_workers' worker couldn't connect: $!\n";
+    my $socket = IO::Socket::INET->new(
+        PeerAddr => '127.0.0.1', PeerPort => $port,
+        Proto    => 'tcp',
+    ) or die "in_workers' worker couldn't connect: $!\n";
     binmode $socket;
     _write_frame($socket, Storable::nfreeze([$token, $$])) or exit 2;
     my $frame = _read_frame($socket) // exit 0;
