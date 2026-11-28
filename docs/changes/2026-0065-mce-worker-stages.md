@@ -154,6 +154,18 @@ Its checks are a Test2 file, runnable on SQLite alone, at DBIx-Squirrel
 `docs/experiments/2026-0067-worker-checks/`, for the branch's workflow
 to run on Windows.
 
+A job of the branch's workflow runs them, from that commit, beside the
+fresh-perl pool's own tests. On run 46181951904 (Ekorn-Pipeline
+4c322da02e8680b9721568e041f19ce1a51d32f4), both passed on Linux and on
+Windows, with Strawberry Perl 5.36 and 5.42: DBIx-Squirrel's rows, its
+thaw hook included, and every one of the pool's checks, once the pool
+put down as reaped a worker it had killed, of which Windows leaves
+`waitpid` nothing. Starting 4 workers on Windows cost 262 to 444 ms a
+run, against 52 ms on macOS, and 400 to 472 ms for DBIx-Squirrel's
+one-row runs, each worker connecting; 16 workers there gained less
+than 4, starting outweighing the work. The MCE pool's jobs still fail
+on Windows.
+
 ## Decisions
 
 Iain settled each as recommended, on 2026-11-28.
