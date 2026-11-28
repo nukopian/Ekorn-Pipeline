@@ -110,6 +110,50 @@ assertions each, all passing.
 
 It offered its checks, a Test2 file, for the workflow.
 
+### Workers that are new perls, and DBIx-Squirrel's rows through them
+
+On Windows, MCE's workers are clones of the program, taken mid-run,
+and torn down as they leave, `posix_exit` or not: each destroyed its
+copy of an object the parent held. Threads loaded didn't change it. So
+the branch has a second pool, `fresh-perls/`, whose workers are new
+perls, each on a loopback socket of its own; a block, `init` and `done`
+are named, as `'Module::function'`, as a fresh perl reaches no closure.
+Its README has the rest. Every check of what its stages do passed on
+Windows, with Strawberry Perl 5.36 and 5.42 (run 46180239269).
+
+Iain had DBIx-Squirrel's session try its rows through it (the task,
+DBIx-Squirrel d0010e5a541efc7739c05eb6a9e27ed92daca3d3). It answered on
+2026-11-28 (Ekorn-Pipeline cc08d3e660911521ade2a9228e051d53e0de9474),
+against 8f0e2bb55bd26692d478dd0b2bdf447d4140fc50, on Perl 5.36.3, on
+macOS, on SQLite, PostgreSQL 18 and MySQL 8.4, each with and without
+`AutoInactiveDestroy`: 57 assertions each, all passing.
+
+- **A `results` row** arrives with its values and its class's name, but
+  the class is empty in a fresh perl, as expected. Two ways mend it:
+  `init` calling `class_for` for each base class and its columns,
+  given in `init_args`, though a caller must know the columns before
+  the run; or, with no `init`, a `STORABLE_thaw` hook on the row
+  classes, with an `@INC` hook answering the `require` Storable makes
+  of a class it can't find, so a row makes its class as it thaws. That
+  adds about 4 µs to a row's freeze and thaw. It's a trial in
+  DBIx-Squirrel's checks; whether DBIx::Squirrel takes it is its own
+  decision, with its 2026-0067.
+- **Rows from `iterate`** cross as they are, through all three stages;
+  `once_per` sends only the key, so a joined row never crosses.
+- **Lookups** connecting in `init` and disconnecting in `done` left the
+  parent's handle answering, mid-run and after, on all three databases.
+- **A stop and an error** ended the run cleanly, `%REAPED` holding
+  `waitpid`'s answer for every worker.
+- **Starting 4 workers** for a one-row run took 35 ms with Ekorn's
+  modules alone, 50 ms with DBIx::Squirrel's, and 55, 64 or 92 ms with
+  each connecting to SQLite, PostgreSQL or MySQL, against 0.1 ms
+  without workers: they pay for queries whose rows take milliseconds.
+
+Its checks are a Test2 file, runnable on SQLite alone, at DBIx-Squirrel
+8b45181caff9c60c90a6e26f142547c7ab94d56d, under
+`docs/experiments/2026-0067-worker-checks/`, for the branch's workflow
+to run on Windows.
+
 ## Decisions
 
 Iain settled each as recommended, on 2026-11-28.
