@@ -112,5 +112,8 @@ day.
   so only its tests recommend them. It would keep Ekorn's practice,
   with a `ROADMAP.md`, records and a `TODO.md`, and Ekorn's protocols
   and v0.5.0 rule would apply to it as they do to DBIx-Squirrel.
-  Settled on 2026-11-28, as 2026-0065's D6 was; the repository is
-  Iain's to make, and isn't made yet.
+  Settled on 2026-11-28, as 2026-0065's D6 was. Iain made the
+  repository, https://github.com/nukopian/Ekorn-Pipeline-Futures,
+  public and empty, the same day, and has this session keep control of
+  it, and of the distribution, until it can stand alone with its own
+  roadmap; until then its decisions stay here.

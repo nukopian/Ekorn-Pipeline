@@ -244,8 +244,12 @@ and D3, and amends D2, D4 and D6, each saying how.
   D6 recommends, its own repository and distribution,
   Ekorn-Pipeline-Workers, with the module Ekorn::Pipeline::Workers and
   the stages `in_workers`, `in_workers_any` and `once_per`, requiring
-  Ekorn::Pipeline `>= v0.5.0, < v0.6.0` and MCE. Settled on 2026-11-28;
-  the repository is Iain's to make, and isn't made yet.
+  Ekorn::Pipeline `>= v0.5.0, < v0.6.0` and MCE. Settled on 2026-11-28.
+  Iain made the repository,
+  https://github.com/nukopian/Ekorn-Pipeline-Workers, public and
+  empty, the same day, and has this session keep control of it, and of
+  the distribution, until it can stand alone with its own roadmap;
+  until then its decisions stay here.
 
   Amended by D7: it needs nothing beyond Ekorn::Pipeline and Perl's own
   modules: not MCE.

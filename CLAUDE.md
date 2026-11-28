@@ -158,8 +158,19 @@ DBIx-Squirrel as a task.
 - **`TODO.md` never reaches `main`:** before a release each task is
   done or moved to `ROADMAP.md`. No GitHub issues or Claude Docs for
   plans or decisions.
+- **Ekorn-Pipeline-Futures and Ekorn-Pipeline-Workers are this
+  session's,** for roadmap 2026-0064 and 2026-0065, in
+  `~/Git/github.com/nukopian/Ekorn-Pipeline-Futures` and
+  `~/Git/github.com/nukopian/Ekorn-Pipeline-Workers`. Iain made them
+  on 2026-11-28 and wants this session to keep control of both, their
+  code and their distributions, until each is ready to stand alone as
+  a neighbouring project with its own roadmap; until then their
+  decisions stay in 2026-0064's and 2026-0065's records here. Iain says
+  when one stands alone, and it then takes its own CLAUDE.md and
+  roadmap, and this rule is changed to say so.
 - **DBIx-Squirrel and Text-Redact-Secrets are the only other
-  repositories this one touches,** and only their `TODO.md`. A
+  repositories this one touches by message,** and only their
+  `TODO.md`. A
   **task** asks for work, under `# Planned work`, committed as
   `docs: a task from Ekorn-Pipeline: ...`, with **From:** (repository,
   date, our full commit hash) and **Waiting on:** lines. A **message**
