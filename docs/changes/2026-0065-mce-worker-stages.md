@@ -2,10 +2,12 @@
 
 **Status:** open
 
-**Decisions:** D1 open: when the workers start. D2 open: setting up
-each worker, with arguments from the parent. D3 open: whether workers
-outlive a run. D4 open: database handles in workers. D5 open: proving
-it on Windows. D6 open: where it lives, and what it's called.
+**Decisions:** D1 settled: workers start at a run's first value. D2
+settled: `init`, with arguments from the parent, and `done`. D3
+settled: a pool for each run. D4 settled: a worker connects for itself,
+never with the parent's handle. D5 settled: proved on Windows by a
+workflow on its experiment branch first. D6 settled: its own
+repository, Ekorn-Pipeline-Workers.
 
 **Origin:** roadmap, added 2026-11-28, split from 2026-0059, whose
 forked workers Windows can't run (Ekorn-Pipeline
@@ -74,41 +76,48 @@ settles.
 
 ## Decisions
 
-- [ ] **D1.** When do the workers start: when the pipeline is made,
-  when a run starts, or at its first value? Recommended: at a run's
-  first value, as 2026-0059's prototype forks them, so a run with no
+Iain settled each as recommended, on 2026-11-28.
+
+- [x] **D1.** When do the workers start: when the pipeline is made, when
+  a run starts, or at its first value? At a run's first value, as
+  2026-0059's prototype forks them, settled on 2026-11-28: a run with no
   values starts none, and anything the run makes as it starts, such as
-  DBIx-Squirrel's row classes, is in the workers already.
-- [ ] **D2.** How is each worker set up, and torn down? Recommended: an
-  `init` option, a code reference run once in each worker as it
-  starts, given arguments the parent passes (an `init_args` option, or
-  the run's context), and a `done` run as it leaves; a failed `init`
-  is the run's error, naming the worker, not a value's. MCE's
-  `user_begin` and `user_end`, with `user_args`, may be how; the
-  prototype is to confirm it. `once_per` takes them too, as it shares
-  the pool. 2026-0059 asked the same on 2026-11-28, for a database
-  handle that mustn't cross to a worker.
-- [ ] **D3.** Do workers outlive a run? Recommended: no, a pool for each
-  run, ended by the stage's end, as the prototype has it. Workers kept
-  between runs would be faster to start, but would carry one run's
-  state, such as row classes for other columns, into the next; that's
-  for a later item, with D2's `init` as its answer, if a measurement
-  shows the need.
-- [ ] **D4.** What do the docs say of database handles? Recommended: a
-  worker connects for itself, in `init`, from a DSN and options, and
-  never uses a handle from the parent; on Unix, a forked worker that
-  destroys an inherited handle can close the parent's connection, so
-  the parent's handle wants `AutoInactiveDestroy`, which is the
-  caller's, or DBIx-Squirrel's, to set; on Windows, the DBI refuses a
-  handle in another thread. The stages know nothing of the DBI.
-- [ ] **D5.** How is it shown to work on Windows? Recommended: as
-  2026-0064 was, by a workflow on its experiment branch running its
-  tests on Linux and on Windows, with Strawberry Perl, on Perl 5.36 and
-  5.42, before anything else is designed on MCE. How MCE starts
-  workers there, and what crosses, is what the prototype finds.
-- [ ] **D6.** Where does it live, and what's it called? Recommended: as
-  2026-0064's D6, its own repository and distribution,
+  DBIx-Squirrel's row classes, is in the workers already, as
+  DBIx-Squirrel asked.
+- [x] **D2.** How is each worker set up, and torn down? An `init`
+  option, a code reference run once in each worker as it starts, given
+  arguments the parent passes (an `init_args` option, or the run's
+  context), and a `done` run as it leaves; a failed `init` is the run's
+  error, naming the worker, not a value's. MCE's `user_begin` and
+  `user_end`, with `user_args`, may be how; the prototype is to confirm
+  it. `once_per` takes them too, as it shares the pool. Settled on
+  2026-11-28: DBIx-Squirrel asked for setup taking arguments from the
+  parent, and 2026-0059 asked the same, for a database handle that
+  mustn't cross to a worker.
+- [x] **D3.** Do workers outlive a run? No, a pool for each run, ended
+  by the stage's end, as the prototype has it, settled on 2026-11-28.
+  Workers kept between runs would be faster to start, but would carry
+  one run's state, such as row classes for other columns, into the next;
+  that's for a later item, with D2's `init` as its answer, if a
+  measurement shows the need.
+- [x] **D4.** What do the docs say of database handles? A worker
+  connects for itself, in `init`, from a DSN and options, and never uses
+  a handle from the parent; on Unix, a forked worker that destroys an
+  inherited handle can close the parent's connection, so the parent's
+  handle wants `AutoInactiveDestroy`, which is the caller's, or
+  DBIx-Squirrel's, to set; on Windows, the DBI refuses a handle in
+  another thread. The stages know nothing of the DBI. Settled on
+  2026-11-28.
+- [x] **D5.** How is it shown to work on Windows? As 2026-0064 was, by a
+  workflow on its experiment branch running its tests on Linux and on
+  Windows, with Strawberry Perl, on Perl 5.36 and 5.42, before anything
+  else is designed on MCE. How MCE starts workers there, and what
+  crosses, is what the prototype finds. Settled on 2026-11-28: the forks
+  failed on Windows by design, so it's tried there before anything is
+  built on MCE.
+- [x] **D6.** Where does it live, and what's it called? As 2026-0064's
+  D6 recommends, its own repository and distribution,
   Ekorn-Pipeline-Workers, with the module Ekorn::Pipeline::Workers and
   the stages `in_workers`, `in_workers_any` and `once_per`, requiring
-  Ekorn::Pipeline `>= v0.5.0, < v0.6.0` and MCE. A new repository is
-  Iain's to make.
+  Ekorn::Pipeline `>= v0.5.0, < v0.6.0` and MCE. Settled on 2026-11-28;
+  the repository is Iain's to make, and isn't made yet.

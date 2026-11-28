@@ -110,6 +110,7 @@ given the class its `results` make; [its
 record](docs/changes/2026-0065-mce-worker-stages.md) has that, and the
 questions.
 
-**Decisions:** D1 to D6 open: when workers start; setting each up;
-whether they outlive a run; database handles; proving it on Windows;
-where it lives.
+**Decisions:** D1 to D6 settled: workers start at a run's first value;
+`init`, with arguments from the parent, and `done`; a pool for each
+run; a worker connects for itself; proved on Windows first; its own
+repository, Ekorn-Pipeline-Workers.
