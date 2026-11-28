@@ -7,8 +7,8 @@
 programs that run none. D3 settled: the block reads its context before
 its first `await`, as a rule in the docs. D4 settled: `$n` counts what's
 pending, results held for their turn included. D5 settled: limits to a
-host are the HTTP client's. D6 open: where it lives, and what it's
-called.
+host are the HTTP client's. D6 settled: its own repository,
+Ekorn-Pipeline-Futures.
 
 **Origin:** roadmap, added 2026-11-28, split from 2026-0059, whose
 forked workers Windows can't run (Ekorn-Pipeline
@@ -47,7 +47,8 @@ and 20 µs with a round of the loop.
 ## Decisions
 
 Iain took the recommendations for D1 to D5 on 2026-11-28, as they
-were put to him in the chat.
+were put to him in the chat, and settled D6 as recommended the same
+day.
 
 - [x] **D1.** What may the block give the stage to wait on: Futures,
   named classes, or anything? Whatever Future::AsyncAwait's `await`
@@ -101,8 +102,8 @@ were put to him in the chat.
   twenty in flight were no faster than one; the docs warn of it, with
   `max_connections_per_host => 0` in the first example. Mojo::UserAgent
   needs nothing.
-- [ ] **D6.** Where does it live, and what's it called? Recommended:
-  its own repository and distribution, Ekorn-Pipeline-Futures, with
+- [x] **D6.** Where does it live, and what's it called? Its own
+  repository and distribution, Ekorn-Pipeline-Futures, with
   the module Ekorn::Pipeline::Futures and the stages `in_futures` and
   `in_futures_any`, to match 2026-0065's `in_workers`. It requires
   Ekorn::Pipeline `>= v0.5.0, < v0.6.0`, for `kept_origin`, and Future,
@@ -110,5 +111,6 @@ were put to him in the chat.
   IO::Async, Net::Async::HTTP and Mojolicious are what callers bring,
   so only its tests recommend them. It would keep Ekorn's practice,
   with a `ROADMAP.md`, records and a `TODO.md`, and Ekorn's protocols
-  and v0.5.0 rule would apply to it as they do to DBIx-Squirrel. A new
-  repository is Iain's to make.
+  and v0.5.0 rule would apply to it as they do to DBIx-Squirrel.
+  Settled on 2026-11-28, as 2026-0065's D6 was; the repository is
+  Iain's to make, and isn't made yet.

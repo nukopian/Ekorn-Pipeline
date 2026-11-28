@@ -90,8 +90,8 @@ has the decisions.
 
 **Decisions:** D1 to D5 settled: whatever `await` takes; not inside a
 running loop; context read before the first `await`; `$n` counts what's
-pending; limits to a host are the client's. D6 open: where it lives,
-and what it's called.
+pending; limits to a host are the client's. D6 settled: its own
+repository, Ekorn-Pipeline-Futures.
 
 ### 2026-0065. Stages that run each value in an MCE worker
 
