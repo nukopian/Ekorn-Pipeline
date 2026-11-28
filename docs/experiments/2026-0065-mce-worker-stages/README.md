@@ -222,6 +222,30 @@ of `waitpid`'s answer instead.
 | a dead worker's value | named | not known |
 | on Windows | passes | doesn't |
 
+**Windows passes** (run 46181951904, on
+4c322da02e8680b9721568e041f19ce1a51d32f4): all 16 on Strawberry Perl
+5.36 and 5.42, and DBIx-Squirrel's checks of its rows, on SQLite, its
+`STORABLE_thaw` hook included (DBIx-Squirrel
+8b45181caff9c60c90a6e26f142547c7ab94d56d, in a job of this branch's
+workflow). The last two runs before it failed only "every worker
+reaped": `waitpid` answers -1 on Windows for a worker the pool has
+killed, as Perl's `kill` there has collected it, so the pool now puts a
+worker it killed down as reaped when `waitpid` has nothing of it.
+
+Windows costs more to start a perl, on GitHub's runners:
+
+| | Windows, 5.36 | Windows, 5.42 | macOS, 5.36 |
+|---|---|---|---|
+| a run of one value, starting and ending 4 workers | 444 ms | 262 ms | 52 ms |
+| a value, a block doing nothing | 150 µs | 89 µs | 32 µs |
+| 32 jobs of 100 ms, 1 worker | 3.60 s | 3.51 s | 3.41 s |
+| 32 jobs of 100 ms, 4 workers | 1.22 s | 1.13 s | 0.90 s |
+| 32 jobs of 100 ms, 16 workers | 1.79 s | 1.21 s | 0.34 s |
+
+With 16 workers on Windows, starting them outweighs the work, on a
+runner of few cores. DBIx-Squirrel's one-row runs with 4 workers, with
+DBIx::Squirrel loaded and each connecting, took 400 to 472 ms there.
+
 So a value costs half what it did on MCE, as nothing polls and nothing
 locks, and a run pays about 13 ms a worker to start, a perl loading
 Ekorn and the block's module; with modules of the caller's, more. The
@@ -250,7 +274,8 @@ d0010e5a541efc7739c05eb6a9e27ed92daca3d3).
   block there; or say Windows isn't supported for these stages, and
   point Windows users to 2026-0064's stages for I/O. The third is
   `fresh-perls/`, above, which passes on Windows: so the choice is
-  between it, on every platform, and not supporting Windows.
+  between it, on every platform, and not supporting Windows. On
+  Windows it pays a quarter to half a second a run to start 4 workers.
 - **If fresh perls:** does D1 still stand, now that nothing the parent
   made reaches a worker, and does D3, a pool for each run, given what
   a fresh perl costs to start? Should a block's module be loaded by the
