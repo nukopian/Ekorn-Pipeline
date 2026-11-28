@@ -79,7 +79,8 @@ and each result's own original after each stage.
   is made (D2).
 
 Each passes on Perl 5.36 and 5.44 on macOS, three times running, with
-MCE 1.904.
+MCE 1.904, and on 5.36 and 5.42 on Linux. **On Windows they don't
+pass yet:** see finding 6.
 
 ## Measured, on Perl 5.36
 
@@ -93,8 +94,9 @@ MCE 1.904.
 
 The same as the fork prototype's, within a hundredth of a second.
 
-The stage costs about 71 µs a value with a block that does nothing, on
-4 workers, against 18 to 20 µs with forks and pipes: it pays for work
+The stage costs about 64 µs a value with a block that does nothing, on
+4 workers (71 µs before the pool froze its own messages), against 18
+to 20 µs with forks and pipes: it pays for work
 of several milliseconds or more, as a query or a request is. A run of
 one value, starting and ending 4 workers, takes 11 ms.
 
@@ -118,13 +120,49 @@ one value, starting and ending 4 workers, takes 11 ms.
 4. **The parent polls.** There's no blocking `recv2` that also notices
    a dead worker, so the parent tries `recv2_nb`, sleeping half a
    millisecond, doubling to 4 ms, between tries. That, MCE's locking,
-   and its serialising, are the 71 µs.
+   and serialising, are the 64 µs.
 5. **A class made as the run starts reaches the workers,** as they
-   start at its first value. On Unix they're forked then; how MCE
-   starts them on Windows, and whether the class is there, is what the
-   workflow shows (D5).
+   start at its first value: on Unix, and on Windows, where the test
+   passed.
+6. **On Windows, a worker is a clone of the whole program, taken
+   mid-run, and it ends with `CORE::exit`.** MCE::Child ignores its
+   `posix_exit` option there, so each worker runs END blocks and
+   destructors as it leaves, on its copies of everything the parent
+   had: the Ekorn run, the pool, the channel, open files, the test
+   harness. Four runs on GitHub's Windows runners, with Strawberry
+   Perl 5.36 and 5.42, found, one at a time:
+   - its copy of the parent's run ended the parent's pool from the
+     worker, which MCE refused 140 times: fixed, the pool ending only
+     in the process that started it;
+   - `POSIX::_exit` in a worker ended the whole test program, as
+     predicted: the two tests of it skip on Windows;
+   - appends to one log file from several workers lost lines: the
+     tests' workers each write their own;
+   - a code reference given to MCE's channel to freeze ended the whole
+     program, with status 5 and no message: fixed, the pool freezing
+     each message itself with Storable;
+   - and then, on the same commit (1ea53a5), 5.36 hung in `t/after.t`,
+     which had passed on Windows the run before, until the job's ten
+     minutes ran out, and 5.42 ended with status 5, no message, after
+     23 of `t/in_workers.t`'s 26, in a test whose block dies while
+     other workers are busy.
+   Each fix moved the failure on; the last run's are flaky, not the
+   same twice. The cause under them all is the clone's teardown, which
+   a stage can't reach: it's in everything the program holds. `once_per`
+   passed all 11 on Windows, and `t/after.t` and most of
+   `t/in_workers.t` passed in some runs.
 
 ## Open questions
+
+- **Windows (finding 6), for Iain.** Workers that are clones taken
+  mid-run, and torn down by `CORE::exit`, look unreliable for anything
+  the program holds. The ways on: start the workers before any run, so
+  less is cloned (against D1, and the test harness is still cloned);
+  load `threads`, which MCE::Child's exit uses on Windows if it's
+  loaded, and see whether that skips the teardown; start workers on
+  Windows as new perls, not clones, which takes closures away from the
+  block there; or say Windows isn't supported for these stages, and
+  point Windows users to 2026-0064's stages for I/O.
 
 - Is 71 µs a value acceptable, or is it worth a channel for each
   worker, so the parent knows which value each has (finding 2) and
