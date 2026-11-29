@@ -3,7 +3,7 @@
 What Ekorn-Pipeline means to do, and why. [Changes](Changes) says what
 each release did, and the [README](README.md) what it is now.
 
-Last id: 2026-0066.
+Last id: 2026-0067.
 
 Items come in four groups:
 
@@ -127,3 +127,17 @@ inputs, and again as its input runs out, before its flush. Out of
 2026-0060's D18, with DBIx-Squirrel's two conditions: something a
 stage declares, so a feed's push of nothing still runs nothing for
 other stages, and the error's message kept.
+
+### 2026-0067. Import tags for Futures' `async` and `await`
+
+Added 2026-11-29. **Size:** S (2).
+
+`use Ekorn::Pipeline::Futures qw(:mojo_async)` or `qw(:io_async)`,
+importing both stages and Future::AsyncAwait's `async` and `await`,
+with Mojo::Promise as the future class for `:mojo_async`, as Mojo::Base
+does through `import_into`. It would save a line in each program, and
+the trap of `use Mojo::Base` turning warnings back on after
+`use experimental qw(try)`, at the cost of naming classes the stage
+doesn't (2026-0064's D1) and of hiding where `async` comes from. Weigh
+it again after the how-to's chapter on failures, by how often that
+trap bites.
