@@ -411,6 +411,49 @@ Iain settled them on 2026-11-29, in the chat, as the how-to started.
   with a better way". Done the same day, with the guide's answer put
   right (Ekorn-Pipeline-Workers b7838eb2a96fb2aece8ec35f085e16b56cb2ddb0).
 
+D17 to D20 come from probes of the code against its POD, made as the
+reference started, at Ekorn-Pipeline-Workers
+edb180d8d442c3b8a39f1621d20a70c5303ba126. Iain settled all four on
+2026-11-29, in the chat, as recommended, and they were done the same
+day, with tests and the POD
+(Ekorn-Pipeline-Workers 140a6a07069e6acedfcf9b00b0747b162c14582a).
+
+- [x] **D17.** A stop from the function, met while the stage flushes,
+  lost the results the flush had already taken: `in_workers(4, ...)`
+  over 1 to 4, value 4 stopping while 1 to 3 still ran, gave
+  `3, 'stop'`, not `1, 2, 3, 'stop'`, as each take in the flush
+  threw only what it had taken itself; `once_per`'s flush did the
+  same. In a step it was right. Fix it, or document it as a limit?
+  Fix it: unlike an error, a stop carries values, so the flush's limit
+  (Ekorn-Pipeline's 2026-0061) needn't apply to it. The flush's takes
+  share what it has taken, and a stop carries all of it; an error
+  still loses it, as 2026-0061 says it must. With a test for each
+  stage.
+- [x] **D18.** A stop that isn't an array, such as a hash blessed into
+  Ekorn::Pipeline::Stop, which Ekorn takes as a stop carrying nothing,
+  crashed the worker ("Not an ARRAY reference"), so the run died with
+  "worker exited". And a subclass of Stop, thrown in a worker, reaches
+  the program as an Ekorn::Pipeline::Stop with its values. What
+  changes? The first is fixed: it crosses as a stop carrying nothing,
+  as in Ekorn. The second is documented, not changed: a pipeline
+  recognises a stop with `isa`, so none can tell, and keeping the
+  class would need the program to have loaded it.
+- [x] **D19.** Options the stages didn't know were taken without a
+  word, so a misspelt `windw => 4` gave the default window; and a
+  `window` or `hold` that wasn't a number warned from inside
+  Workers.pm, not at the caller's line. Croak, or leave them? Croak,
+  as the stage is made, with new entries in DIAGNOSTICS: an option
+  not its stage's, and a `window` or `hold` that isn't a whole number.
+  Nothing's released, so nothing breaks. Futures' stages take options
+  the same way, so its reference checks them too.
+- [x] **D20.** `once_per` took `ordered => 0`, passing each value on
+  as its key came back, which `t/30-once-per.t` tests, but the POD
+  didn't list it; `in_workers` took it too, as `in_workers_as_ready`
+  is made on it. What's public? `once_per`'s, documented, as it has no
+  `_as_ready` of its own; `in_workers` refuses it, by D19's check,
+  `in_workers_as_ready` being the one way there. Futures' `in_futures`
+  takes it the same way, for its reference to settle.
+
 ## The plan
 
 **What:** Ekorn-Pipeline-Workers, a distribution of its own, in

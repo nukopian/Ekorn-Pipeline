@@ -53,6 +53,13 @@ The stopwords comment starts with `roadmap`. A section committed as it
 passes, twice on 5.36 and once on 5.44, CI watched, and findings into
 the item's record (2026-0065 or 2026-0064) under What happened.
 
+**From Workers' reference, for Futures':** probes of Workers' code
+against its POD found four things, 2026-0065's D17 to D20. Futures'
+stages may share three: check whether a stop met in its flush keeps
+the results the flush took before it (D17), whether it takes options
+it doesn't know without a word (D19), and whether `ordered`, which
+`in_futures` takes but its POD doesn't list, is public (D20).
+
 **Lessons from the how-tos to keep:**
 
 - Claim no more than a recipe or the code shows; Iain twice caught
