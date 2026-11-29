@@ -12,7 +12,12 @@ own repository, Ekorn-Pipeline-Workers. D7 settled: workers are fresh
 perls on every platform, their blocks named, or code references to
 named subs in modules. D8 settled: `in_workers_any` renamed
 `in_workers_as_ready`. D9 settled: `main` protected by a ruleset,
-before it exists.
+before it exists. D10 settled: the how-to's modules are files beside
+each program, found with FindBin. D11 settled: Futures installed from
+its git `develop` until it's on CPAN. D12 settled: the how-to's files
+and CPU work use Perl's own modules. D13 settled: an error object
+crosses as it was. D14 settled: the messages say "the function", not
+"block". D15 settled: the messages count values from 1.
 
 **Started:** 2026-11-28, in Ekorn-Pipeline-Workers
 709bd6b037ba3243cd53817a13a905c2547dbee6
@@ -312,6 +317,57 @@ D6, each saying how.
   reasons are 2026-0064's D14. DBIx-Squirrel's checks are among the
   required jobs, so the first release waits on them too
   (Ekorn-Pipeline-Workers e4eb8962639da3e6d78ca60b51ea1865f659f113).
+
+D10 to D15 are about the how-to, `docs/HOWTO.md`, which follows
+2026-0064's D7 to D11, and the friction its recipes found, by D9 there.
+Iain settled them on 2026-11-29, in the chat, as the how-to started.
+
+- [x] **D10.** A worker runs a function in a module (D7), so each recipe
+  has files beside its program: how does the program find them, and how
+  are they tested? Each program says `use FindBin; use lib
+  "$FindBin::Bin/lib";`, and the guide says, in words, where to save
+  each module; `xt/howto.t` writes a code block after a line
+  `<!-- file: lib/My/Module.pm -->` to that path, in the folder of each
+  program after it in the same recipe, rather than running it. Settled
+  on 2026-11-29, by Iain, choosing FindBin over the recommended
+  `use lib 'lib'`, which works only from the program's folder, and over
+  `perl -Ilib`, with which no program would run as it stands. The pool
+  gives each worker the program's `@INC`, so the workers find the
+  module too. `scripts/manuals` drops the comment, so the POD's reader
+  has the words.
+- [x] **D11.** Two recipes, Futures feeding Workers and one problem
+  solved three ways, need Ekorn::Pipeline::Futures, which isn't on
+  CPAN yet: how do the libraries and CI get it? From its git `develop`,
+  in the how-to's CI job and the coverage job, which runs `xt/`, and
+  into Iain's `perl-*@ekorn-pipeline-workers` libraries from its
+  working copy; `cpanfile` names it once v0.1.0 is released. Settled on
+  2026-11-29, by Iain, as recommended. Named now, it would fail every
+  job installing `--with-develop`, as cpanm can't find it.
+- [x] **D12.** What do the recipes for files and for the CPU use?
+  Perl's own modules, such as Digest::SHA and IO::Compress::Gzip, and
+  arithmetic in Perl: nothing to install, so they run everywhere.
+  Settled on 2026-11-29, by Iain, as recommended, over thumbnails with
+  Imager, which would need image libraries on every runner, Windows
+  included.
+- [x] **D13.** An error object the function dies with reached the
+  program as the string `HASH(0x...)`, with the stage's own line after
+  it, as the worker sent every error as a string, though the POD said
+  "as it was": object or string? The object, as Ekorn and Futures pass
+  one on: the worker sends it as it is when Storable can freeze it, and
+  its message, ending in a newline, when it can't, as when it holds a
+  handle. Settled on 2026-11-29, by Iain, as recommended, after the
+  how-to's probes found it. Its class must be one the program loads for
+  its methods to work, as with any value that crosses.
+- [x] **D14.** The messages named the function "block", as in "Expected
+  block to be a named sub in a module", a word Workers' POD and guide
+  don't use for it: rename it? Yes, "the function"; `init` and `done`
+  keep their names, and the messages are reworded to read for all
+  three. Settled on 2026-11-29, by Iain, as recommended. DBIx-Squirrel's
+  checks match none of them.
+- [x] **D15.** The messages numbered values from 0, the first being
+  "value #0", where Ekorn's `result_number` and "Pipeline stage #1"
+  count from 1: count from 1? Yes. Settled on 2026-11-29, by Iain, as
+  recommended.
 
 ## The plan
 
