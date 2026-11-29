@@ -378,5 +378,41 @@ job green, and this item leaves the roadmap.
     to a line (Ekorn-Pipeline-Futures
     769ac45b003e1a3b2ae77683edf67bf7b159b554); Workers' how-to does the
     same from the start.
+- **Chapters 7 to 10, and an appendix, 2026-11-29**
+  (Ekorn-Pipeline-Futures b2b89e5d32c66a81fb89aff0e68a32b75b73f155,
+  ce043653b71997057bf3679d898ff1f1494bbd5c,
+  d67e24e2828cc0d346cec13458d46b535966e262,
+  9204902446640667999f9978cdd2cf593f85d823 and
+  6f9a6fe47956aa2ce9a14c27b5247b836022e30f): failures, building on
+  the stage, whole problems, among them one filling in database rows
+  with DBIx::Squirrel as D10 allows, and limits with every message,
+  as D8 asked; then, as Iain asked, an appendix for readers, matching
+  each promise to the recipes that show it, and listing what writing
+  them found. Long lists of values went one to a line too, at Iain's
+  word (Ekorn-Pipeline-Futures
+  986f40f00a93d00fb44c57e9e2a654b4cc1c5c2a). What they found, by D9:
+  - A pipeline run inside a block runs synchronously, so the outer
+    stage takes one value at a time: three albums took three seconds,
+    not one. Before the block's first `await` it works, slowly; after
+    it, on Mojo, it croaks, as D2 says. Two stages in a row is the
+    recipe.
+  - Mojo::Promise's `map`, with `concurrency`, is what a Mojolicious
+    app's handler should use instead. A blocking request from outside
+    the app, `$ua->get`, beside the handler's own non-blocking ones on
+    the same user agent, broke the connection now and then, as Mojo
+    runs blocking requests on a loop of its own: the recipe asks with
+    `get_p` and `->wait`, and passed eight runs of eight.
+  - `$c->ua` can't reach an app served from inside the program by
+    another user agent; the recipe uses the program's own.
+  - Installing DBIx::Squirrel v4.3.0 from CPAN, with Iain's go-ahead,
+    kept Ekorn v0.5.0, as its range is Futures' own; CI installs it
+    and DBD::SQLite on Windows too.
+  - Removing Workers' alias failed its `dbix-squirrel-checks` job, as
+    that job pins DBIx-Squirrel to a commit, which still had the old
+    test; pinned to DBIx-Squirrel's new commit, it passes
+    (Ekorn-Pipeline-Workers 915c1f298ebb9e81962e2287a41d25f5f4b1d680).
+  - Chapter 7's programs with `try` use Future::AsyncAwait, where the
+    order of the `use` lines doesn't matter, so 2026-0067's trap bit no
+    more: twice in all, in chapter 2.
 - **Left:** branch protection on `main`, Iain's; a wash-up; and the
   first release, which Iain agrees.
