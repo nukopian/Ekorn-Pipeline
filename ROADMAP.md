@@ -3,7 +3,7 @@
 What Ekorn-Pipeline means to do, and why. [Changes](Changes) says what
 each release did, and the [README](README.md) what it is now.
 
-Last id: 2026-0065.
+Last id: 2026-0066.
 
 Items come in four groups:
 
@@ -95,7 +95,18 @@ Nothing yet.
 
 ## Later
 
-Nothing yet.
+### 2026-0066. Net::Async::HTTP's connections, reported upstream
+
+Added 2026-11-29. **Size:** S (2). **Depends on:** a release of
+Net::Async::HTTP that fixes it.
+
+Net::Async::HTTP 0.50 leaves a request waiting for a busy connection,
+one round late, even with `max_connections_per_host => 0`, so
+Ekorn-Pipeline-Futures' how-to uses Mojo::UserAgent for HTTP. Iain
+reports it, with a reproduction and a fix; once a release fixes it,
+the how-to gets its recipes back.
+[Its record](docs/changes/2026-0066-net-async-http-connections.md)
+has the report, the patch and the steps.
 
 ## Ideas
 

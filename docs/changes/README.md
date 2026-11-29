@@ -87,6 +87,8 @@ Steps, Done when.
 
 Newest id first.
 
+- [Net::Async::HTTP's connections, reported
+  upstream](2026-0066-net-async-http-connections.md), roadmap 2026-0066: not started.
 - [Stages that run each value in a worker
   process](2026-0065-mce-worker-stages.md), roadmap 2026-0065: in progress.
 - [Stages that wait on Futures and promises, for concurrent
