@@ -328,5 +328,35 @@ job green, and this item leaves the roadmap.
   8ea9ab6ada90541bda91b332c8ade4551d99a58d and
   67b45b7cfef79f980165fa2808958c6c216fadff): six recipes on
   Mojo::UserAgent, and the note on Net::Async::HTTP.
+- **Chapters 3 to 6, 2026-11-29** (Ekorn-Pipeline-Futures
+  aaf5b5ef27fcb4794942fd277405e56c2c4d1e66,
+  483be5f834a73a2f4c649ef2845ce60b8d12c3b7,
+  b70c9a75a5e20d670334c8463d457850f8cc75c6 and
+  d3bddc1418261be8c48569353fca900e5a266fdd): Ekorn's sources, its
+  stages before and after, its sinks, and order and originals, 26
+  recipes, each with Ekorn's parts beside the stage, unchanged. What
+  they found, by D9:
+  - `from_csv` needs Text::CSV, which Ekorn only recommends, so Futures
+    required it on develop and its CI installed it by name, as
+    DBIx-Squirrel's `cpanfile` already recommends it itself: Iain made
+    it 2026-0068, a requirement of Ekorn's.
+  - Links into Ekorn's own how-to went to anchors on MetaCPAN that
+    nothing checks; they name the section in words now. If such links
+    grow common, `scripts/manuals` could resolve them against the
+    installed manual, a change for every copy of it.
+  - The examples' helper reads a program's output only from comments
+    after a line that prints, so the `dump_to` recipe writes its dump
+    to a string and prints that, as Ekorn's own does.
+  - Read after an `await`, `result_original` gave a later value's
+    original mid-run, and none in the flush, which Perl warns of, as
+    D3 says it would; the recipe shows it.
+  - Futures loads Ekorn::Pipeline by name now, as Workers does, rather
+    than through Ekorn's modules (Ekorn-Pipeline-Futures
+    41491c2f20aad78427216d426a374c8ef841dbad).
+  - Iain asked that examples scan easily: a pipeline's stages one to a
+    line, indented, each with a trailing comma, and a `|` chain a part
+    to a line (Ekorn-Pipeline-Futures
+    769ac45b003e1a3b2ae77683edf67bf7b159b554); Workers' how-to does the
+    same from the start.
 - **Left:** branch protection on `main`, Iain's; a wash-up; and the
   first release, which Iain agrees.
