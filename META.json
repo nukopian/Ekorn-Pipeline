@@ -57,7 +57,6 @@
       },
       "runtime" : {
          "recommends" : {
-            "Text::CSV" : "0",
             "Text::Redact::Secrets" : ">= v1.0.0, < v2.0.0"
          },
          "requires" : {
@@ -68,6 +67,7 @@
             "Ref::Util" : "0",
             "Scalar::Util" : "0",
             "Sub::Util" : "0",
+            "Text::CSV" : "0",
             "experimental" : "0",
             "namespace::clean" : "0",
             "perl" : "v5.36.0"

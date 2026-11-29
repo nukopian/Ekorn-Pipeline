@@ -2,8 +2,16 @@ Revision history for Ekorn-Pipeline
 
 Unreleased
 
-    The README places stages beside transducers and streams.
+    Text::CSV is required, and the README places stages beside
+    transducers and streams.
 
+    - Text::CSV is required, no longer only recommended, so from_csv
+      and to_csv work wherever Ekorn is, and what's built on Ekorn
+      needn't name it for itself (roadmap 2026-0068). It's still loaded
+      only when from_csv or to_csv is first called. Its message for
+      Text::CSV missing, "Can't find Text::CSV, which %s needs; install
+      it from CPAN", is gone: missing, as when it won't load, it's
+      "Can't load Text::CSV, which %s needs: %s", saying why.
     - The README has a section for readers who know Clojure's
       transducers, Java's streams or Rust's iterators: what's the same,
       and the three things that differ (roadmap 2026-0063).

@@ -589,8 +589,7 @@ which read and write JSON Lines: each a source or a sink given a file
 or a filehandle, and a stage given neither. The how-to walks through
 how a module like it is put together.
 - [Ekorn::Pipeline::CSV](https://metacpan.org/pod/Ekorn%3A%3APipeline%3A%3ACSV): `from_csv` and `to_csv`, which read
-and write CSV and TSV, in the same way, with [Text::CSV](https://metacpan.org/pod/Text%3A%3ACSV), which Ekorn
-recommends: rows as arrays, or as hashes keyed by a header, whose names
+and write CSV and TSV, in the same way, with [Text::CSV](https://metacpan.org/pod/Text%3A%3ACSV): rows as arrays, or as hashes keyed by a header, whose names
 are the run's columns.
 - [Ekorn::Pipeline::Sugar](https://metacpan.org/pod/Ekorn%3A%3APipeline%3A%3ASugar): pipelines named as the program
 compiles, each with a function of its name.

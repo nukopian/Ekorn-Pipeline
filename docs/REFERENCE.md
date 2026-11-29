@@ -2029,9 +2029,9 @@ say for @lines;
 ```
 
 The parser is Text::CSV's: Text::CSV_XS where it's installed,
-Text::CSV_PP otherwise. Ekorn only recommends Text::CSV, so the module
-loads without it, and `from_csv` and `to_csv` croak when called if it
-isn't installed. A file's text is UTF-8 unless `encoding` says, so its
+Text::CSV_PP otherwise. Ekorn requires Text::CSV, but loads it only
+when `from_csv` or `to_csv` is first called, so a program that never
+reads or writes CSV doesn't load it. A file's text is UTF-8 unless `encoding` says, so its
 fields are characters; text that won't decode, a character the
 encoding can't hold, and a row that won't parse each croak at its row,
 saying where. A byte order mark that starts the input is dropped.
@@ -3185,10 +3185,9 @@ pipeline named %s is already defined".
 
 ### Ekorn::Pipeline::CSV
 
-- **Can't find Text::CSV, which %s needs; install it from CPAN:**
-  `from_csv` or `to_csv` was called without Text::CSV installed.
-- **Can't load Text::CSV, which %s needs: %s:** it's installed, but
-  failed to load; the second part says why.
+- **Can't load Text::CSV, which %s needs: %s:** `from_csv` or
+  `to_csv` was called, and Text::CSV, which Ekorn requires, failed to
+  load, or isn't installed; the second part says why.
 - **Expected options as name => value pairs:** a function was given
   an odd number of arguments.
 - **Expected the options %s, not %s:** an option it doesn't know,

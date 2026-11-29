@@ -90,7 +90,8 @@ jobs:
   # The tests with only what's required, without what's recommended, as
   # many of CPAN Testers' smokers run them: from v0.3.10 to v0.4.4,
   # t/30-csv.t failed on every one of those without Text::CSV, which
-  # the jobs above all install. prove runs t/, as an installer would. A
+  # the jobs above all install, and which is required since roadmap
+  # 2026-0068. prove runs t/, as an installer would. A
   # recommended module pulled in by another dependency fails the job,
   # as it would no longer test the case it's here for. It has no cache:
   # on its first run, with no cache of its own key, it fell back to the
@@ -108,7 +109,7 @@ jobs:
       - name: nothing recommended
         run: |
           status=0
-          for m in Text::CSV Text::Redact::Secrets; do
+          for m in Text::Redact::Secrets; do
             if perl -M"$m" -e 1 2>/dev/null; then
               echo "::error::$m is installed, so this job doesn't test without it"
               status=1

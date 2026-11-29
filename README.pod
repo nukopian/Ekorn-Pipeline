@@ -631,8 +631,7 @@ or a filehandle, and a stage given neither. The how-to walks through
 how a module like it is put together.
 
 =item * L<Ekorn::Pipeline::CSV>: C<from_csv> and C<to_csv>, which read
-and write CSV and TSV, in the same way, with L<Text::CSV>, which Ekorn
-recommends: rows as arrays, or as hashes keyed by a header, whose names
+and write CSV and TSV, in the same way, with L<Text::CSV>: rows as arrays, or as hashes keyed by a header, whose names
 are the run's columns.
 
 =item * L<Ekorn::Pipeline::Sugar>: pipelines named as the program

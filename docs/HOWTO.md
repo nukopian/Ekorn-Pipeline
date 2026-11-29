@@ -1286,8 +1286,7 @@ say "@plays";    # 8000 5800
 ### Read CSV, or TSV
 
 `from_csv` reads a CSV file a row at a time, as the rows are pulled,
-with Text::CSV, which Ekorn recommends: install it from CPAN if
-`from_csv` says it isn't there. Each row is an array of its fields.
+with Text::CSV, which comes with Ekorn. Each row is an array of its fields.
 With `header => 1`, it's a hash keyed by the first row's names, and
 `munge => 'db'` makes those names fit for code, or for a database's
 placeholders:

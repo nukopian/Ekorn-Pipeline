@@ -1,6 +1,6 @@
 # 2026-0068. Text::CSV required, not recommended
 
-**Status:** open
+**Status:** in progress
 
 **Decisions:** D1 settled: Text::CSV a runtime requirement, as
 JSON::MaybeXS is, superseding 2026-0049's D1.
@@ -8,6 +8,8 @@ JSON::MaybeXS is, superseding 2026-0049's D1.
 **Origin:** roadmap, added 2026-11-29, from Ekorn-Pipeline-Futures'
 how-to, whose CSV recipe needed Text::CSV installed by hand and in CI
 (Ekorn-Pipeline-Futures aaf5b5ef27fcb4794942fd277405e56c2c4d1e66)
+
+**Started:** 2026-11-29
 
 ## Background
 
@@ -64,4 +66,12 @@ on Ekorn names it for itself.
 
 ## What happened
 
-Nothing yet.
+- **Step 1, 2026-11-29:** as planned, with three things the plan
+  didn't name. Text::CSV missing now croaks "Can't load Text::CSV,
+  which %s needs: %s", whose second part says it can't be located, so
+  `t/31-csv-without-text-csv.t` keeps its case for it, with that
+  message. `t/30-csv.t` no longer skips without Text::CSV. CI's
+  `minimal` job, which fails if a recommended module is installed, no
+  longer looks for Text::CSV, as cpanm now installs it there. The
+  roadmap item stays in Now, though `Changes` has it, as Done when
+  needs the release.
