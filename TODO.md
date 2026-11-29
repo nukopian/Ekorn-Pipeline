@@ -70,6 +70,57 @@ by default, and D13, `_any` renamed `_as_ready`. Workers'
 are still `@EXPORT_OK`: make them `@EXPORT` when its how-to starts, with a test, its POD and `Changes`,
 as Futures' commit for D12 did.
 
+**Where it stands, 2026-11-29:** Futures' how-to is written
+(Ekorn-Pipeline-Futures d519accd0dc50ea94dc35332e5791804916a5f2c): a primer, eleven
+chapters of recipes, 63 in all, learning paths, and an appendix of what
+the recipes prove and what writing them found, every program tested
+alone on Linux, macOS and Windows by `xt/howto.t`. Iain is having it
+reviewed; review comments go into it, recipes re-run after each. Its
+progress and findings are in 2026-0064's What happened. **Next, as Iain
+decided: Workers' how-to, before either reference.** Then the two
+references, the READMEs' decision tree, and the PDFs, which Iain asks
+for when he's ready to read them.
+
+**Workers' how-to, to start cold.** In `../Ekorn-Pipeline-Workers`
+(at 915c1f298ebb9e81962e2287a41d25f5f4b1d680):
+
+1. **Exports first,** as above: `in_workers`, `in_workers_as_ready`
+   and `once_per` into `@EXPORT`, marked
+   `## no critic (Modules::ProhibitAutomaticExportation)`, with a test
+   like Futures' `t/40-exports.t`, the POD's "exported by default", and
+   `Changes`.
+2. **Scaffolding, copied from Futures:** `scripts/manuals` (change only
+   `%MANUAL`, `%ELSEWHERE` and `$FOOTER`), `xt/manuals.t`,
+   `xt/lib/Examples.pm` and `xt/howto.t` as they are,
+   `scripts/readme-pdf.sh`, `docs/print.css`, the CI `howto` job on
+   Ubuntu, macOS and Windows, the style job's tidy list, and
+   MAINTAINING.md's note; `cpanfile`'s develop requires for what the
+   recipes use (DBIx::Squirrel and DBD::SQLite at least), installed in
+   the `perl-*@ekorn-pipeline-workers` libraries with Iain's go-ahead.
+3. **The runner needs module files.** A worker runs a named function
+   in a module a fresh perl loads (2026-0065's D7), so recipes need
+   files beside the program. Teach `xt/howto.t` a marker on the line
+   before a code block, such as `<!-- file: lib/My/Thumbs.pm -->`,
+   writing that block to that path in the recipe's folder, not running
+   it; and say in the guide how to run a recipe with `-Ilib`, or have
+   each program `use lib 'lib'`. Decide which with Iain.
+4. **The recipes,** in the same six labels as Futures' (bold
+   paragraphs: The problem, You'll need, The program, How it works,
+   What can go wrong, Where next), plain English, short paragraphs,
+   everything explicit, a pipeline's stages one to a line, long value
+   lists one to a line. Task-shaped, as "What to keep" says: DBI
+   queries in parallel with DBIx::Squirrel, each worker connecting in
+   `init`; a blocking CPAN module; files, such as thumbnails; work for
+   the CPU; `once_per`; what starting workers costs; Windows. Plus, by
+   2026-0064's D11, the pipeline of I/O then CPU work, Futures feeding
+   Workers, with why it's here; and the one problem solved three ways
+   (an ordinary stage, Futures, Workers), timed, which Futures'
+   chapter 11 should then link to. Correction 3 applies: moving work
+   into a worker means a function in a module.
+5. **Each chapter committed and pushed as it passes,** twice on 5.36
+   and once on 5.44, CI watched, findings into 2026-0065's What
+   happened, friction fixed as found (2026-0064's D9).
+
 **Files:** in each of `../Ekorn-Pipeline-Futures` and
 `../Ekorn-Pipeline-Workers`: `docs/HOWTO.md`, `docs/REFERENCE.md`,
 `scripts/manuals` (Ekorn's, adapted; a change suiting both goes to

@@ -414,5 +414,13 @@ job green, and this item leaves the roadmap.
   - Chapter 7's programs with `try` use Future::AsyncAwait, where the
     order of the `use` lines doesn't matter, so 2026-0067's trap bit no
     more: twice in all, in chapter 2.
+- **A primer, questions, and where to start, 2026-11-29**
+  (Ekorn-Pipeline-Futures af8f342d90bd5160978bd88b4ddd0c7f3e52f382 and
+  d519accd0dc50ea94dc35332e5791804916a5f2c): the primer D8 asked for,
+  chapter 11's questions, with the stage's own cost measured at about
+  6 microseconds a value on an Apple M2, and, from the review Iain had
+  made of the how-to, learning paths near its start. Iain chose to
+  write Workers' how-to next, before either reference; `TODO.md` has
+  how to start it cold.
 - **Left:** branch protection on `main`, Iain's; a wash-up; and the
   first release, which Iain agrees.
