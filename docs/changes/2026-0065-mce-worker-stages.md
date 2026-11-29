@@ -545,6 +545,15 @@ job green, and this item leaves the roadmap.
   - The examples' helper reads a program's output only from comments
     after a statement that prints on one line, so recipes print in
     short loops, never with a `for` on a second line.
+- **`main`'s ruleset takes the how-to's jobs, 2026-11-29:** Iain
+  settled the two questions left as recommended. The three `how-to`
+  jobs are required on `main`, as Futures' are, by MAINTAINING.md's
+  command, from the 17 jobs that passed on `develop`'s tip
+  (Ekorn-Pipeline-Workers edb180d8d442c3b8a39f1621d20a70c5303ba126);
+  the ruleset is still active, with no one able to bypass it. And
+  Workers was installed again in the `perl-*@ekorn-pipeline` and
+  `perl-*@dbix-squirrel-2` libraries, from that commit, with a message
+  to DBIx-Squirrel's session on what changed since its last copy.
 - **Left:** the references, the READMEs' decision tree and the PDFs,
   as 2026-0064's record has it; a wash-up, with `t/30-once-per.t`'s
   run on Windows as slow as one at a time; and the first release, which
