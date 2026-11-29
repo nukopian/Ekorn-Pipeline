@@ -18,8 +18,8 @@ released, so they can go first.
 modules they can't install.
 
 **Files:** none to change; this guards the order of the releases.
-2026-0064's and 2026-0065's records have each distribution's steps
-left: the PDFs, a wash-up, and the release.
+2026-0064's and 2026-0065's records have each distribution's step
+left: its release, as both wash-ups are done.
 
 **Check it's done:** both distributions on CPAN, their MetaCPAN pages
 showing; then this task, and the file with it, removed in the commit

@@ -507,8 +507,36 @@ job green, and this item leaves the roadmap.
   `xt/examples.t` compiles each README's examples, as Ekorn's does,
   which needed the examples to declare what they use. Then D18's
   mentions in Ekorn-Pipeline's own docs.
-- **Left:** the PDFs, when Iain asks; a wash-up; and the first
-  releases, which Iain agrees, before Ekorn's next (D18).
+- **The wash-up, 2026-11-29** (Ekorn-Pipeline-Futures
+  9d55e773e6997cbf853cf8e76db7291448ea00c1): an audit of everything,
+  as there's no tag yet, as 2026-0065's was, with the tests and
+  coverage saved first and each finding reproduced. Checked, and
+  sound: every message raised is in DIAGNOSTICS, and every entry
+  raised, each read beside its condition; coverage 100% on every
+  measure; tests twice on 5.36 and once on 5.44; and the stage's own
+  cost, 6.6 µs a value, as the how-to's "about 6" says. Found and
+  fixed, ranked:
+  1. Three recipes raced on a slow runner, failing CI's macOS how-to
+     job on a commit that changed only the README: pages 0.1 s apart
+     through a server whose first connection can take longer; a feed
+     whose third look-up beat the second by only 0.1 s; and two runs,
+     of about 1 s and 1.6 s, printed rounded to the nearest. Their
+     waits are wider, so each order and time holds with room.
+  2. Seven recipes printed seconds rounded to the nearest; each waits
+     whole seconds, so they round down, with `%d`, as Workers' do.
+  3. The how-to twice said the Net::Async::HTTP issue had been reported
+     to its author, with a fix; it hasn't yet, and it says so, as Iain
+     pointed out. 2026-0066 is the report.
+  4. The reference said a Future tied to Mojo's loop croaks inside it,
+     not which message: it's the one for what's still waiting.
+  5. `use Ekorn::Pipeline`, in Futures.pm, used only by its POD.
+  Noted, not changed: a stage whose blocks give Futures of two loops,
+  some IO::Async's and some Mojo's, waits as ready by a clone of the
+  oldest's kind, so runs only that one's loop while it waits; no recipe
+  or caller does so, and none is documented as working.
+- **Left:** the first releases, which Iain agrees, before Ekorn's next
+  (D18). Iain makes the PDFs himself, with `scripts/readme-pdf.sh`,
+  when he wants them, as he said on 2026-11-29.
 
 ## The documentation of Ekorn-Pipeline-Futures and Ekorn-Pipeline-Workers
 
@@ -605,8 +633,9 @@ with its examples tested on Linux, macOS and Windows by
 their probes' decisions are 2026-0065's D17 to D20 and this item's D15
 to D17. The decision tree is at the top of both READMEs and both
 how-tos, and Ekorn-Pipeline's own docs mention the two (D18), as What
-happened says. **Next:** the PDFs, which Iain asks for when he's ready
-to read them, and the first releases, before Ekorn's next.
+happened says, and both wash-ups are done. **Next:** the first
+releases, before Ekorn's next; Iain makes the PDFs himself, when he
+wants them.
 
 **Workers' how-to, to start cold.** In `../Ekorn-Pipeline-Workers`
 (at 915c1f298ebb9e81962e2287a41d25f5f4b1d680):

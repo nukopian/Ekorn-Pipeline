@@ -60,7 +60,7 @@ Windows included, and now a distribution of its own,
 run from this session; [its record](docs/changes/2026-0064-future-stages.md)
 has the decisions and the plan.
 
-**Decisions:** D1 to D14 settled: whatever `await` takes; not inside
+**Decisions:** D1 to D18 settled: whatever `await` takes; not inside
 a running loop, with a message for what's still waiting; context read
 before the first `await`; `$n` counts what's pending; limits to a host
 are the client's, the docs using Mojo::UserAgent; its own repository,
@@ -68,7 +68,10 @@ Ekorn-Pipeline-Futures; the how-to's recipes run alone, on three
 systems, holding the reader's hand, with friction fixed as found;
 DBIx::Squirrel only outside the loop; I/O and CPU in the guide that
 fits; both stages exported by default; `in_futures_any` renamed
-`in_futures_as_ready`; `main` protected by a ruleset before it exists.
+`in_futures_as_ready`; `main` protected by a ruleset before it exists;
+a stop in the flush keeps what the flush took, a stop that isn't an
+array carries nothing, and no options; and Ekorn's own docs mention
+both, with its next release after theirs.
 
 ### 2026-0065. Stages that run each value in a worker process
 
@@ -78,7 +81,7 @@ Added 2026-11-28. **Size:** M (3). Split from 2026-0059.
 running each value in a pool of workers that are fresh perls, on every
 platform, Windows included, each talking to the parent on a socket of
 its own: for blocking libraries, such as the DBI, and work for the CPU.
-The block is a named function, `'Module::function'`, never a closure.
+The function is named, `'Module::function'`, never a closure.
 Its own distribution,
 [Ekorn-Pipeline-Workers](https://github.com/nukopian/Ekorn-Pipeline-Workers),
 run from this session, needing nothing beyond Ekorn. Prototyped on the
@@ -88,12 +91,18 @@ DBIx-Squirrel's checks of its rows pass through it, on Windows too.
 [Its record](docs/changes/2026-0065-mce-worker-stages.md) has the
 decisions.
 
-**Decisions:** D1 to D9 settled: workers start at a run's first value;
+**Decisions:** D1 to D23 settled: workers start at a run's first value;
 `init` and `done`, named; a pool for each run; a worker connects for
 itself; proved on Windows; its own repository, Ekorn-Pipeline-Workers;
-fresh perls on every platform, blocks named or code references to
+fresh perls on every platform, functions named or code references to
 named subs; `in_workers_any` renamed `in_workers_as_ready`; `main`
-protected by a ruleset before it exists.
+protected by a ruleset before it exists; the how-to's modules saved
+beside its programs; error objects cross as they are; messages say
+"the function", count from 1, and name their stage; a worker's token
+in its environment; a stop in the flush keeps what the flush took, a
+stop that isn't an array carries nothing; unknown options, and
+`init_args` without `init`, croak; `once_per`'s `ordered` documented;
+and a function no worker can load found as the stage is made.
 
 ## Next
 
@@ -132,4 +141,8 @@ serve both: a stage that says so is asked for what's ready between
 inputs, and again as its input runs out, before its flush. Out of
 2026-0060's D18, with DBIx-Squirrel's two conditions: something a
 stage declares, so a feed's push of nothing still runs nothing for
-other stages, and the error's message kept.
+other stages, and the error's message kept. Kept at the wash-ups of
+2026-0064 and 2026-0065, whose stages show both limits, as their
+references document: once the values run out, the flush finishes
+every value it holds before a stop after the stage can end any of
+them, and an error met in the flush loses the results it took.

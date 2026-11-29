@@ -454,6 +454,41 @@ day, with tests and the POD
   `in_workers_as_ready` being the one way there. Futures' `in_futures`
   takes it the same way, for its reference to settle.
 
+D21 to D23 come from the wash-up before v0.1.0, at Ekorn-Pipeline-Workers
+40035c8e237b4f7c5db509c00739161bc3c5fbf5. Iain settled all three on
+2026-11-29, in the chat, as recommended, and they were done the same
+day (82331ad230c83fa7e068ded30cfb0506c89627b9).
+
+- [x] **D21.** Four kinds of function passed the check as the stage
+  was made, then started every worker and failed in each with "Can't
+  locate My/Script.pm", a file the program never had: a string naming
+  `main`, a sub in another package defined in the program's script, by
+  name or code reference, and a sub in a second package of a module's
+  file, as `Work::Error` in `Work.pm`. The POD promised a wrong name
+  is found as the stage is made. Fix, with one message or two? Two: the
+  stage checks that the function's package was loaded from a file of
+  its own name, in `%INC`, and a sub in `main`, or compiled in `$0`,
+  the program's script, croaks the existing "Expected %s to be a sub
+  in a module, not the program's %s"; any other, a new "Expected %s to
+  be in a module of its own name, %s, which a worker can load". The
+  script is told by `$0`, not by matching `%INC`, as a `#line`, which
+  the how-to's tests write, can name any file. A module loaded by
+  path, as `require "./lib/My/Slow.pm"`, which `%INC` keys by that
+  path, gets the second message though a worker might find it in
+  `@INC`; that's left, as rare.
+- [x] **D22.** Every run-time message started "in_workers", and spoke
+  of a value, even from `once_per` or `in_workers_as_ready`. Name the
+  stage? Yes: the pool is given its stage's name, and what it sends, a
+  key for `once_per`, so "once_per can't send key #3 to a worker"; and
+  the messages that read "in_workers' worker" are reworded with the
+  stage as their subject: "%s couldn't set up a worker", "%s lost
+  worker %s, which exited, status %s, with %s #%s", "%s waited 30s for
+  its workers to start". DBIx-Squirrel's checks match none of them.
+- [x] **D23.** `init_args` without an `init` were given to nothing,
+  silently, as an unknown option was before D19. Croak? Yes, "Expected
+  init with init_args", as the stage is made; DBIx-Squirrel's checks
+  give `init_args` only with an `init`.
+
 ## The plan
 
 **What:** Ekorn-Pipeline-Workers, a distribution of its own, in
@@ -624,7 +659,42 @@ job green, and this item leaves the roadmap.
     an `init` is given to nothing; both are documented as they are.
   - A code reference to a sub whose module isn't loaded yet works, as
     the stage loads the module to check the name.
-- **Left:** Futures' reference, the READMEs' decision tree and the PDFs,
-  as 2026-0064's record has it; a wash-up, with `t/30-once-per.t`'s
-  run on Windows as slow as one at a time; and the first release, which
-  Iain agrees.
+- **The wash-up, 2026-11-29** (Ekorn-Pipeline-Workers
+  82331ad230c83fa7e068ded30cfb0506c89627b9): an audit of everything,
+  as there's no tag yet, for crashes, correctness, inconsistency,
+  inefficiency and slop, with the tests, coverage and benchmark saved
+  first, each finding reproduced, and a failing test before each fix.
+  Checked, and sound: every message the code raises is in DIAGNOSTICS,
+  and every entry is raised, apart from two only a worker's STDERR
+  sees ("couldn't connect", before the 30 s wait gives up, and "ran
+  nothing", a guard no run reaches); each message read beside its
+  condition, as 2026-0025's lesson asks; tests twice on 5.36 and once
+  on 5.44; coverage above its floors (branches 82.4%, conditions
+  74.2%, statements 96.6%, subs 98.5%); and the benchmark as before,
+  33 µs a value and 48 ms to start and end 4 workers. Found and fixed,
+  ranked:
+  1. D21's four names no worker can load, passing as the stage was
+     made. Writing its fix found a mistake of its own: telling the
+     program's subs by matching `%INC` failed under the how-to's
+     `#line`s; `$0` does it.
+  2. `t/30-once-per.t`'s bound counted starting ten workers, so on
+     Windows it once took 3.12 s, as long as the lookups one at a time.
+     Its lookups now log their own times, and the test checks every one
+     started before any ended: all ten at once, whatever starting cost.
+  3. Eight recipes printed seconds rounded to the nearest, so a slow
+     runner could turn "1 s" into "2 s", as Futures' macOS job did that
+     day. Each waits whole seconds, so `%d`, rounding down, is safe.
+  4. `scripts/benchmark` didn't put `lib` on `@INC`, so it ran only
+     where Workers was installed.
+  5. "Stop after the first few" didn't say that once the values have
+     run out, a stop after the stage ends nothing; it does now.
+  6. D22's stage names and D23's `init_args`.
+  7. `Ekorn::Pipeline::Source`, loaded by Workers.pm and unused.
+  The roadmap's Decisions lines for this item and 2026-0064 were
+  brought up to date, and Iain kept 2026-0061 as an Idea, with the two
+  limits of a flush these stages document as its evidence. Left for
+  his read of the docs: long sentences, as 2026-0025 left them.
+- **Left:** the first release, which Iain agrees, before Ekorn's next
+  (2026-0064's D18). Iain makes the PDFs himself, with
+  `scripts/readme-pdf.sh`, when he wants them, as he said on
+  2026-11-29.
