@@ -254,6 +254,31 @@ how-to starts.
   `docs/MAINTAINING.md` says how to read it and change its checks
   (Ekorn-Pipeline-Futures 5038ecc15ea63680feae05481d500c6483725476). Workers' is the same (2026-0065's D9).
 
+D15 to D17 come from probes of the code against its POD, made as the
+reference started, at Ekorn-Pipeline-Futures
+329eb30385c0d37c603dede4f22b75451a3ab2ab, as Workers' found 2026-0065's
+D17 to D20. Iain settled all three on 2026-11-29, in the chat, as
+Workers' were, and they were done the same day, with tests and the POD
+(Ekorn-Pipeline-Futures 8e581526ec1b1787754387cf582bc194a45eb28d).
+
+- [x] **D15.** A stop from the block, met while the stage flushes, lost
+  the results the flush had already taken: four values, the fourth
+  stopping while the rest still waited, gave `1, 'stop'`, not
+  `1, 2, 3, 'stop'`. Fix it, as 2026-0065's D17 did: the flush's takes
+  share what's taken, and a stop carries all of it; an error still
+  loses it, as a flush can't pass values on and then die.
+- [x] **D16.** A stop that isn't an array, such as a hash blessed into
+  Ekorn::Pipeline::Stop, which Ekorn takes as a stop carrying nothing,
+  died "Not an ARRAY reference". It carries nothing, as 2026-0065's
+  D18 has it; and a subclass of Stop, thrown again as an
+  Ekorn::Pipeline::Stop, is documented, not changed.
+- [x] **D17.** The stages took options they didn't know without a word,
+  and `ordered => 0`, which `in_futures_as_ready` is made on, worked
+  but wasn't documented. They take no options at all: any croaks,
+  "Expected no option %s", as the stage is made, and
+  `in_futures_as_ready` is the one way to have results as they're
+  ready, as 2026-0065's D19 and D20 have it for Workers.
+
 ## The plan
 
 **What:** Ekorn-Pipeline-Futures, a distribution of its own, in
@@ -439,8 +464,29 @@ job green, and this item leaves the roadmap.
 - **`main` protected, 2026-11-29** (Ekorn-Pipeline-Futures
   5038ecc15ea63680feae05481d500c6483725476): D14's ruleset, made that day, requiring the 14 jobs that ran
   on `develop`'s tip, the how-to's three among them.
-- **Left:** the documentation, below; a wash-up; and the first release,
-  which Iain agrees.
+- **The reference, 2026-11-29** (Ekorn-Pipeline-Futures
+  922561156d2a9fa6ac808855c4126a9ffab26c34): `docs/REFERENCE.md`, made
+  into Ekorn::Pipeline::Futures::Manual::Reference, as the
+  documentation's task below asks: "not inside a running loop" as a
+  warning at its top (D2), then each stage, what a block may give and
+  sees, how the stage waits, order, failures and stops, the
+  running-loop rule at length, the three corrections as "What the
+  stages don't do", a Guarantees table linking each promise to the
+  how-to's recipes, and every message. Its examples run in
+  `xt/examples.t`, copied from Workers' with `xt/lib/Programs.pm`, in
+  CI's `how-to` job on Linux, macOS and Windows. Probes of the code
+  against its POD, first, found D15 to D17, done before it
+  (8e581526ec1b1787754387cf582bc194a45eb28d). What writing it found:
+  - As in Workers, once the values run out the stage's flush waits for
+    everything it holds before passing any on, so a stop after the
+    stage then cancels nothing; the reference and the POD say so.
+  - A block giving several values, a Future among them, isn't awaited:
+    they're its results as they are. The POD says so.
+  - Output comments after a callback that prints aren't read, as
+    `xt/lib/Examples.pm` reads only lines after a statement that
+    prints; the running-loop example prints on one line instead.
+- **Left:** the READMEs' decision tree and the PDFs, as `TODO.md` has
+  them; a wash-up; and the first release, which Iain agrees.
 
 ## The documentation of Ekorn-Pipeline-Futures and Ekorn-Pipeline-Workers
 
@@ -529,12 +575,14 @@ learning paths, and an appendix; its progress and findings are in
 Linux, macOS and Windows by `xt/howto.t`. Futures' guide points to
 Workers' three ways, and its Futures feeding Workers, which D11 placed
 there (Ekorn-Pipeline-Futures db7dcdb49bbc9cacd12b5bad73c0f26c1cf58bf9).
-Workers' reference is written too (Ekorn-Pipeline-Workers
-a5785b737f5bce270f096422ab6dcd850a10c537), with its examples tested on
-Linux, macOS and Windows by `xt/examples.t`; what it found is in
-2026-0065's What happened, and its probes' D17 to D20 in that record's
-decisions. **Next:** Futures' reference, the READMEs' decision tree,
-and the PDFs, which Iain asks for when he's ready to read them.
+Both references are written too: Workers' (Ekorn-Pipeline-Workers
+a5785b737f5bce270f096422ab6dcd850a10c537) and Futures'
+(Ekorn-Pipeline-Futures 922561156d2a9fa6ac808855c4126a9ffab26c34), each
+with its examples tested on Linux, macOS and Windows by
+`xt/examples.t`; what they found is in each item's What happened, and
+their probes' decisions are 2026-0065's D17 to D20 and this item's D15
+to D17. **Next:** the READMEs' decision tree, and the PDFs, which Iain
+asks for when he's ready to read them, as `TODO.md` has it.
 
 **Workers' how-to, to start cold.** In `../Ekorn-Pipeline-Workers`
 (at 915c1f298ebb9e81962e2287a41d25f5f4b1d680):
