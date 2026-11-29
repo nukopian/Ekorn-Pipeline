@@ -2,8 +2,16 @@ Revision history for Ekorn-Pipeline
 
 Unreleased
 
+v0.5.2 2026-11-29
+
     The docs point to Futures and Workers, and the how-to's version
     ranges are v0.5's.
+
+    Ekorn::Pipeline::Futures and Ekorn::Pipeline::Workers, out the same
+    day, add stages that work on many values at once, so where the
+    docs say a pipeline does none of that itself, they now say where
+    to find it (roadmap 2026-0064's D18). Only the docs change, so it's
+    a v0.5.2.
 
     - Where the docs say Ekorn does no concurrency itself, in the
       README, the how-to's questions and the reference, they point to
