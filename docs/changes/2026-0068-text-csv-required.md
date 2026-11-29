@@ -11,6 +11,8 @@ how-to, whose CSV recipe needed Text::CSV installed by hand and in CI
 
 **Started:** 2026-11-29
 
+**Finished:** 2026-11-29
+
 ## Background
 
 2026-0049 made Text::CSV a recommendation, so that Ekorn depends on
@@ -75,3 +77,17 @@ on Ekorn names it for itself.
   longer looks for Text::CSV, as cpanm now installs it there. The
   roadmap item stays in Now, though `Changes` has it, as Done when
   needs the release.
+- **Step 2, 2026-11-29:** v0.5.1 released, its tarball's tests passing
+  from the tag, and indexed by MetaCPAN that afternoon; cpanmetadb,
+  which cpanm reads, listed it about an hour after.
+- **Step 3, 2026-11-29:** Ekorn-Pipeline-Futures requires Ekorn v0.5.1
+  or later, so the how-to's CSV recipes, its develop requirements and
+  its CI name Text::CSV no more (Ekorn-Pipeline-Futures
+  8431c3c9bea3ea2ecced4ec33412f2ff7f520ac5); a v0.5.0 already
+  installed would otherwise be kept, without it. Ekorn-Pipeline-Workers
+  never named it. DBIx-Squirrel's session had its reaction ready, raising
+  its floor to v0.5.1, so Iain passed the release on to it himself, in
+  place of a task in its `TODO.md`; its own Text::CSV lines are its
+  session's to drop.
+- **Outcome:** Done when is met for this repository and its two new
+  distributions; DBIx-Squirrel's part is with its session.

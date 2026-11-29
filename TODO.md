@@ -25,6 +25,12 @@ steps rely on.
 **First:** if review comments on Futures' how-to have come back, fold
 them in before starting, re-running the recipes they touch.
 
+**Stopwords:** the how-to's `<!-- stopwords: ... -->` comment, which
+`scripts/manuals` makes the POD's `=for stopwords`, starts with
+`roadmap`, as Futures' does since Ekorn-Pipeline-Futures
+8431c3c9bea3ea2ecced4ec33412f2ff7f520ac5: Minilla's spelling test reads
+only that line, and stopped twice on "roadmap" in Futures' how-to.
+
 **Files:** in `../Ekorn-Pipeline-Workers`, as the record's steps say.
 
 **Check it's done:** the record's steps 1 to 5 done, each chapter
