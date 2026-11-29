@@ -2785,7 +2785,8 @@ importing both Toolings gets one of each.
 A stage that maps gives what it made from the value it was just given,
 so the run knows where each value came from. A stage that holds values
 back, to give them later, as C<take_last>, C<batch> and a stage running
-values in other processes do, gives values the run has gone past, so
+values in other processes, such as Ekorn::Pipeline::Workers', do,
+gives values the run has gone past, so
 only it knows which value each came from. It says so, and says which:
 
 =over 4
@@ -3159,6 +3160,10 @@ users run them in Ekorn's pipelines, with Ekorn's parts and their own.
 Don't subclass Ekorn's classes, or wrap them. L<Making each kind of
 part|/"Making each kind of part"> has what each piece is called with
 and returns, with a worked example of each kind of part.
+Ekorn::Pipeline::Futures and Ekorn::Pipeline::Workers are two such
+packages: each delivers stages, made with C<gather>, that hold values
+back and say so, as L<Stages that hold values back|/"Stages that hold values back">
+describes.
 
 =head2 The protocols
 

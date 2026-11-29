@@ -716,7 +716,12 @@ C<collect { sort @_ }> does, and saves nothing. Where the source can
 sort, as a database can with C<ORDER BY>, let it.
 
 =item * B<Concurrency.> A pipeline runs in the calling thread, one
-value at a time, and a stage that blocks blocks the run.
+value at a time, and a stage that blocks blocks the run. Two
+distributions add stages that work on many values at once, beside the
+call: L<Ekorn::Pipeline::Futures>, for I/O a library can wait on
+asynchronously, such as web requests; and L<Ekorn::Pipeline::Workers>,
+for work that blocks, as the DBI's does, or keeps the CPU busy, in
+worker processes.
 
 =back
 
@@ -733,7 +738,9 @@ that it's pure, and taps such as C<peek> are there for them. A stage
 stops the run by throwing a stop, with C<Stop>, not by returning a
 marked value, so a sub it calls can stop the run too. And there's no
 parallel mode or sorting stage: a pipeline runs in the calling thread,
-and a sort is a C<collect> that waits for every value, as
+though the stages of L<Ekorn::Pipeline::Futures> and
+L<Ekorn::Pipeline::Workers> work on many values at once, and a sort is
+a C<collect> that waits for every value, as
 L</When to use something else> says.
 
 =head2 Where it came from

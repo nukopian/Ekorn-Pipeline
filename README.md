@@ -655,7 +655,12 @@ stage sees one value at a time, so a sort has to wait for them all, as
 `collect { sort @_ }` does, and saves nothing. Where the source can
 sort, as a database can with `ORDER BY`, let it.
 - **Concurrency.** A pipeline runs in the calling thread, one
-value at a time, and a stage that blocks blocks the run.
+value at a time, and a stage that blocks blocks the run. Two
+distributions add stages that work on many values at once, beside the
+call: [Ekorn::Pipeline::Futures](https://metacpan.org/pod/Ekorn%3A%3APipeline%3A%3AFutures), for I/O a library can wait on
+asynchronously, such as web requests; and [Ekorn::Pipeline::Workers](https://metacpan.org/pod/Ekorn%3A%3APipeline%3A%3AWorkers),
+for work that blocks, as the DBI's does, or keeps the CPU busy, in
+worker processes.
 
 ## If you know transducers or streams
 
@@ -670,7 +675,9 @@ that it's pure, and taps such as `peek` are there for them. A stage
 stops the run by throwing a stop, with `Stop`, not by returning a
 marked value, so a sub it calls can stop the run too. And there's no
 parallel mode or sorting stage: a pipeline runs in the calling thread,
-and a sort is a `collect` that waits for every value, as
+though the stages of [Ekorn::Pipeline::Futures](https://metacpan.org/pod/Ekorn%3A%3APipeline%3A%3AFutures) and
+[Ekorn::Pipeline::Workers](https://metacpan.org/pod/Ekorn%3A%3APipeline%3A%3AWorkers) work on many values at once, and a sort is
+a `collect` that waits for every value, as
 ["When to use something else"](#when-to-use-something-else) says.
 
 ## Where it came from

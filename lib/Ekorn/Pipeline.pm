@@ -2098,6 +2098,9 @@ stage dies.
 
 =head1 SEE ALSO
 
+L<Ekorn::Pipeline::Futures> and L<Ekorn::Pipeline::Workers>, stages
+that work on many values at once, waiting on I/O or in worker
+processes;
 L<Ekorn::Pipeline::Tooling>, to import everything from one place;
 L<Ekorn::Pipeline::Factories>, the words; L<Ekorn::Pipeline::Sugar>,
 pipelines named as the program compiles; L<Ekorn::Pipeline::Gather>,

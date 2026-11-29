@@ -3377,13 +3377,24 @@ values from its last call have all gone through.
 
 ### Does it run stages in parallel, or asynchronously?
 
-No. A pipeline runs in the calling thread, one value at a time, from
-start to end, and a stage that blocks blocks the run. That keeps it
-simple and predictable, with no locks and no surprises in the order of
-results, but it isn't a tool for concurrency. An event loop can still
-feed a pipeline, though: push each message as it arrives, and stop
-listening once a stage has ended the run (see [Feed values in as they
-arrive](#feed-values-in-as-they-arrive)).
+Not by itself. A pipeline runs in the calling thread, one value at a
+time, from start to end, and a stage that blocks blocks the run. That
+keeps it simple and predictable, with no locks and no surprises in the
+order of results. An event loop can still feed a pipeline: push each
+message as it arrives, and stop listening once a stage has ended the
+run (see [Feed values in as they arrive](#feed-values-in-as-they-arrive)).
+
+Two distributions add stages that work on many values at once, beside
+the call, with nothing of the function that takes the stages changed:
+
+- [Ekorn::Pipeline::Futures](https://metacpan.org/pod/Ekorn::Pipeline::Futures),
+  for I/O a library can wait on asynchronously, such as web requests
+  through Mojo::UserAgent: one process waits on many at once.
+- [Ekorn::Pipeline::Workers](https://metacpan.org/pod/Ekorn::Pipeline::Workers),
+  for work that blocks, as the DBI's does, or keeps the CPU busy: each
+  value runs in a worker process.
+
+Each has a guide of its own, which starts by saying which to choose.
 
 ### Does it need a database?
 
@@ -3439,7 +3450,9 @@ It falls short:
   `grep` are much faster;
 - **on concurrency,** which it doesn't do itself: an event loop can
   feed it, but its stages run one value at a time, in the calling
-  thread;
+  thread, unless they're the stages of the two distributions that
+  [Does it run stages in parallel, or asynchronously?](#does-it-run-stages-in-parallel-or-asynchronously)
+  names;
 - **on discoverability,** as a caller has to learn what a stage is,
   where an option would be listed in the documentation;
 - **in a few sharp corners,** most of them Perl's: a test isn't a

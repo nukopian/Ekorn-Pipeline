@@ -278,6 +278,18 @@ Workers' were, and they were done the same day, with tests and the POD
   "Expected no option %s", as the stage is made, and
   `in_futures_as_ready` is the one way to have results as they're
   ready, as 2026-0065's D19 and D20 have it for Workers.
+- [x] **D18.** Where should Ekorn-Pipeline's own docs mention the two
+  distributions, before either is released? Wherever they say Ekorn
+  does no concurrency itself: the README's "When to use something
+  else" and its section for readers who know transducers, the how-to's
+  question "Does it run stages in parallel, or asynchronously?" and its
+  "falls short on concurrency", the reference's "Stages that hold
+  values back" and "Delivering parts for Ekorn", and Ekorn::Pipeline's
+  SEE ALSO. Written now, on `develop`, and Ekorn's next release waits
+  for Futures' and Workers' first releases, so its links aren't dead
+  on CPAN; they need only Ekorn v0.5.1, already released, so they can
+  go first. Settled on 2026-11-29, by Iain, as recommended, over
+  writing them after the releases, or in fewer places.
 
 ## The plan
 
@@ -485,8 +497,18 @@ job green, and this item leaves the roadmap.
   - Output comments after a callback that prints aren't read, as
     `xt/lib/Examples.pm` reads only lines after a statement that
     prints; the running-loop example prints on one line instead.
-- **Left:** the READMEs' decision tree and the PDFs, as `TODO.md` has
-  them; a wash-up; and the first release, which Iain agrees.
+- **The decision tree, 2026-11-29** (Ekorn-Pipeline-Futures
+  eb082a321ad3d6b8749ef5cd2e933bf4f5d25df0 and Ekorn-Pipeline-Workers
+  d2d2349b1930aa36aa7774e9b906f96c7bb46b6a): at the top of both
+  READMEs, "This, Workers, or neither?" and "This, Futures, or
+  neither?", and of Futures' how-to, "Is this the guide you need?", as
+  Workers' had it, each pointing to the other. Both READMEs now name
+  their two manuals, and Workers' its measured start-up costs; and
+  `xt/examples.t` compiles each README's examples, as Ekorn's does,
+  which needed the examples to declare what they use. Then D18's
+  mentions in Ekorn-Pipeline's own docs.
+- **Left:** the PDFs, when Iain asks; a wash-up; and the first
+  releases, which Iain agrees, before Ekorn's next (D18).
 
 ## The documentation of Ekorn-Pipeline-Futures and Ekorn-Pipeline-Workers
 
@@ -581,8 +603,10 @@ a5785b737f5bce270f096422ab6dcd850a10c537) and Futures'
 with its examples tested on Linux, macOS and Windows by
 `xt/examples.t`; what they found is in each item's What happened, and
 their probes' decisions are 2026-0065's D17 to D20 and this item's D15
-to D17. **Next:** the READMEs' decision tree, and the PDFs, which Iain
-asks for when he's ready to read them, as `TODO.md` has it.
+to D17. The decision tree is at the top of both READMEs and both
+how-tos, and Ekorn-Pipeline's own docs mention the two (D18), as What
+happened says. **Next:** the PDFs, which Iain asks for when he's ready
+to read them, and the first releases, before Ekorn's next.
 
 **Workers' how-to, to start cold.** In `../Ekorn-Pipeline-Workers`
 (at 915c1f298ebb9e81962e2287a41d25f5f4b1d680):
