@@ -2,6 +2,12 @@ Revision history for Ekorn-Pipeline
 
 Unreleased
 
+    The how-to's version ranges are v0.5's.
+
+    - The how-to's advice to require a range of versions names v0.5's,
+      `>= v0.5.0, < v0.6.0`, rather than v0.4's, which no longer has
+      the current release in it.
+
 v0.5.1 2026-11-29
 
     Text::CSV is required, and the README places stages beside
