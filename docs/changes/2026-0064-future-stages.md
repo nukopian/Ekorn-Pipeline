@@ -253,5 +253,23 @@ job green, and this item leaves the roadmap.
   `perl-*@ekorn-pipeline-futures` libraries, all five release tests run
   and pass. The tests pass on all five Perls with none skipped. Iain had
   `TODO.md` removed, the next steps being this plan.
+- **The how-to's scaffolding, 2026-11-29** (Ekorn-Pipeline-Futures
+  ce8e6345d977074bfccf1e68a3153a741003b2ba), as D7 and D8 settled:
+  `scripts/manuals` and `xt/manuals.t`, from Ekorn's, `xt/howto.t`
+  running each recipe alone, and a CI job running it on Linux, macOS
+  and Windows, which passed on all three first time (run 46254990448).
+- **What chapter 1's recipes found,** 2026-11-29, by D9:
+  - A missing import, `qw(in_futures)` left off, fails only when the
+    stage is made, with "Undefined subroutine". The first data point on
+    the default export, which D9 leaves to the recipes.
+  - `$_` after a block's first `await` is another value's, with no
+    warning: every result of a block reading it there named the last
+    value. The stage can't put it right, as the block resumes inside
+    the loop's callbacks, unknown to it, so it's a rule in the docs, as
+    D3's is for the context, with a recipe showing the mistake.
+  - The examples' helper, `xt/lib/Examples.pm`, didn't read `printf`
+    as printing, so it expected nothing of a recipe timing its runs.
+    It does now, here and in Ekorn's copy, whose examples' tests pass
+    as before.
 - **Left:** branch protection on `main`, Iain's; a wash-up; and the
   first release, which Iain agrees.
