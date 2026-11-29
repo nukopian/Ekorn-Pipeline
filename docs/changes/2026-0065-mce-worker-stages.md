@@ -17,7 +17,9 @@ each program, found with FindBin. D11 settled: Futures installed from
 its git `develop` until it's on CPAN. D12 settled: the how-to's files
 and CPU work use Perl's own modules. D13 settled: an error object
 crosses as it was. D14 settled: the messages say "the function", not
-"block". D15 settled: the messages count values from 1.
+"block". D15 settled: the messages count values from 1. D16 open:
+how a worker proves it's the program's, as its token is on its command
+line.
 
 **Started:** 2026-11-28, in Ekorn-Pipeline-Workers
 709bd6b037ba3243cd53817a13a905c2547dbee6
@@ -368,6 +370,42 @@ Iain settled them on 2026-11-29, in the chat, as the how-to started.
   "value #0", where Ekorn's `result_number` and "Pipeline stage #1"
   count from 1: count from 1? Yes. Settled on 2026-11-29, by Iain, as
   recommended.
+
+- [ ] **D16.** How does a worker prove it's the program's own? Now,
+  the pool makes a token of 32 hex digits from `rand`, and gives it to
+  each worker on its command line, with the port; a connection is taken
+  for a worker only if its first frame has the token and the pid of a
+  process the pool started. The command line is public to every user
+  of the computer, through `ps` or Windows' process list, so another
+  user could read the token while the pool starts its workers, connect
+  first with a pid taken from the same list, and be sent `init_args`,
+  a DSN and password say, and values, or send back false results. The
+  pid check doesn't stop it, as the pid is the connection's own claim.
+  `rand` adds a weakness of its own, as it isn't made to be
+  unguessable, but reading the command line is the easier way in.
+  Found on 2026-11-29, writing the how-to's questions, which say only
+  that the token keeps out stray connections, and isn't a secret from
+  other users (Ekorn-Pipeline-Workers 8effcd6928cc75f318cb3d3522e8822ed328b4a2).
+
+  Recommended: the token in the worker's environment, not its command
+  line, as `EKORN_PIPELINE_WORKERS_TOKEN`, set in the child after `fork`
+  and before `exec` on Unix, and with `local` around `system 1` on
+  Windows; and, where the system has it, the token read from
+  `/dev/urandom`, 16 bytes, with `rand` kept only where it hasn't, as on
+  Windows. A process's environment can be read only by its own user and
+  the administrator, on Linux (`/proc/PID/environ`), macOS and Windows,
+  where its command line can be read by anyone, so the token is then a
+  secret from other users. The worker deletes it from `%ENV` once read,
+  so the function, and anything it starts, never sees it. The port
+  stays on the command line, as it's no secret. Nothing callers see
+  changes, so it can go in before v0.1.0, in the wash-up, with a test
+  that a worker's command line has no token, and the how-to's answer
+  then saying the token is a secret from other users. Against the same user,
+  no design helps, as that user can already read and change the
+  program's memory. Other ways weighed: the token on the worker's
+  standard input, which `system 1` on Windows can't give without a pipe
+  of its own; and a socket only the user can open, such as a Unix
+  socket in a private folder, which Windows' Perls don't all have.
 
 ## The plan
 
