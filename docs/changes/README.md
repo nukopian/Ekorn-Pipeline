@@ -87,6 +87,8 @@ Steps, Done when.
 
 Newest id first.
 
+- [Text::CSV required, not
+  recommended](2026-0068-text-csv-required.md), roadmap 2026-0068: open.
 - [Net::Async::HTTP's connections, reported
   upstream](2026-0066-net-async-http-connections.md), roadmap 2026-0066: not started.
 - [Stages that run each value in a worker

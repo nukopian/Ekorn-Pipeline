@@ -3,7 +3,7 @@
 What Ekorn-Pipeline means to do, and why. [Changes](Changes) says what
 each release did, and the [README](README.md) what it is now.
 
-Last id: 2026-0067.
+Last id: 2026-0068.
 
 Items come in four groups:
 
@@ -91,7 +91,18 @@ named subs.
 
 ## Next
 
-Nothing yet.
+### 2026-0068. Text::CSV required, not recommended
+
+Added 2026-11-29. **Size:** S (2).
+
+Text::CSV in `cpanfile`'s `requires`, as JSON::MaybeXS is, so that
+the distributions built on Ekorn, and their readers, no longer install
+it for themselves: DBIx-Squirrel recommends it itself, and
+Ekorn-Pipeline-Futures' CI installs it by name. It supersedes
+2026-0049's D1, and ships as v0.5.1.
+[Its record](docs/changes/2026-0068-text-csv-required.md) has the plan.
+
+**Decisions:** D1 settled: required, as JSON::MaybeXS is.
 
 ## Later
 
