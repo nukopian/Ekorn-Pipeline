@@ -61,6 +61,12 @@ concurrency module.
    in a module, which a fresh perl loads (D7, as amended), not a block
    beside the call. Say so where a how-to moves a stage into Workers.
 
+**Settled for both, in 2026-0064's record:** D7 to D11, how the
+how-tos are written and tested, and D12, that the stages are exported
+by default. Workers' `in_workers`, `in_workers_any` and `once_per`
+are still `@EXPORT_OK`: make them `@EXPORT` when its how-to starts, with a test, its POD and `Changes`,
+as Futures' commit for D12 did.
+
 **Files:** in each of `../Ekorn-Pipeline-Futures` and
 `../Ekorn-Pipeline-Workers`: `docs/HOWTO.md`, `docs/REFERENCE.md`,
 `scripts/manuals` (Ekorn's, adapted; a change suiting both goes to

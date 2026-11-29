@@ -15,6 +15,7 @@ the reader's hand, each recipe in the same steps. D9 settled: friction
 the recipes find is fixed as it's found. D10 settled: DBIx::Squirrel
 only outside the loop, as a source or a sink. D11 settled: a pipeline
 of I/O and CPU work goes in the guide its workload fits, with why.
+D12 settled: both stages exported by default.
 
 **Started:** 2026-11-28, in Ekorn-Pipeline-Futures
 877b94be6b9b1ebb87799efd7f138cce5fdd90c8
@@ -193,6 +194,16 @@ how-to starts.
   most fits, saying why, and the other links to it. Settled on
   2026-11-29. Which that is gets decided, with the reasons, when its
   recipe is written.
+- [x] **D12.** Should the stages be exported by default, as D9 left to
+  the recipes? Yes, both `in_futures` and `in_futures_any`, as
+  Ekorn's Stop and `gather` are; `use Ekorn::Pipeline::Futures ()`
+  keeps them out, and the how-to's recipes still name what each uses,
+  so the reader sees where every name comes from.
+  Ekorn-Pipeline-Workers' `in_workers`, `in_workers_any` and
+  `once_per` follow, when its how-to starts (2026-0065). Settled on 2026-11-29, by Iain, as recommended, after
+  chapter 1: every recipe needed the import, the module's whole
+  purpose is its two stages, which Ekorn's rule for a default export
+  names, and nothing released depends on it.
 
 ## The plan
 
