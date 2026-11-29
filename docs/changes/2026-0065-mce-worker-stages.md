@@ -431,5 +431,50 @@ job green, and this item leaves the roadmap.
 - **`main` protected, 2026-11-29** (Ekorn-Pipeline-Workers
   e4eb8962639da3e6d78ca60b51ea1865f659f113): D9's ruleset, made that day, requiring the 14 jobs that ran
   on `develop`'s tip, DBIx-Squirrel's four among them.
-- **Left:** the documentation, as 2026-0064's record has it, Workers'
-  how-to next; a wash-up; and the first release, which Iain agrees.
+- **The how-to, started 2026-11-29**, as 2026-0064's record's
+  "Workers' how-to, to start cold" sets out. Step 1, the stages
+  exported by default, with `t/40-exports.t` (Ekorn-Pipeline-Workers
+  e48fb45a59eeca3b61748249f22c1d7c0ce46fff). Steps 2 and 3, the
+  scaffolding from Futures, `xt/howto.t` taught D10's file marker
+  (040b74cea326d16b81299872b3a282911090bd9d). Then the primer and
+  chapters 1 to 5, each committed as it passed twice on 5.36 and once
+  on 5.44 (ef71ffddd11f448dad040a637e7af9858527ff8f,
+  c2f478eaf4022e487f2ac1d94b37e346a870107f,
+  1ca000a5ffe3b959869d55a399659d876bd7dfe5,
+  77304dc713f2b82321d61015a3540d44babd2ce2 and
+  b31d64bfcdd718ac43c27f1f4091b9f513f72e7d): what a worker is, first
+  steps, `init` and `done`, databases with DBIx::Squirrel, `once_per`,
+  and Ekorn's parts around the stages. Copilot's review of chapter 1,
+  which Iain passed on, found nothing to change. At Iain's word, each
+  look-up's result starts with its process's `$$`, so a reader sees
+  the work leave the program (7df1fe962d5971c49cfdf9cd203d14a0f23d7b86).
+  What they found, by 2026-0064's D9:
+  - D13 to D15, and their fixes (5e732f572f120b8994633444ce1e7d5d5fa56466
+    and dbe51ccf9dbaffa9832b92ffc360d922ebc04646): an error object
+    came back a string; the messages said "block" and counted from 0;
+    Storable's own places cluttered them.
+  - A module that wouldn't load, as when a program left out its
+    `use lib`, was "there's no My::Slow::look_up"; it now says Perl's
+    reason (b1fa8acb3925a27a5cb3c51905926ae0d43541e5).
+  - Installing Futures from git in CI failed twice: cpanmetadb's
+    lookup of `>= v0.5.1` didn't find Ekorn's release of that day, and
+    actions-setup-perl's `local/` came first in `PERL5LIB`, so v0.5.1
+    is installed by its path, into `local/`
+    (b907b149a9873c9b1be8144c9082a4e702e34651 and
+    c512862d8c527ae47698a680c193e33d650b3ec0).
+  - Perl's own `sleep 0.2` sleeps for none, and `use v5.36` doesn't
+    give Time::HiRes's, as chapter 1 first said: naps of a fraction
+    raced on Windows and macOS until each module imported it
+    (b31d64bfcdd718ac43c27f1f4091b9f513f72e7d).
+  - DBIx::Squirrel's row objects from `results` have no methods in a
+    worker, as DBIx-Squirrel found; `class_for`, which its checks use
+    to mend that, is documented as not for use outside it, so the
+    guide sends rows as hashes instead.
+  - Not from the docs: `t/30-once-per.t`'s ten 0.3 s look-ups once
+    took 3.12 s on Windows 5.36 (run 46293419457), as long as one at a
+    time, against a bound of 2.25 s; the job passed when run again.
+    Its bound was loosened once already, for 1.54 s; a time this near
+    serial is left for the wash-up to look into, not loosened again.
+- **Left:** the rest of Workers' how-to, chapter 6 on; then the
+  documentation, as 2026-0064's record has it; a wash-up; and the first
+  release, which Iain agrees.
