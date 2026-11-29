@@ -529,8 +529,12 @@ learning paths, and an appendix; its progress and findings are in
 Linux, macOS and Windows by `xt/howto.t`. Futures' guide points to
 Workers' three ways, and its Futures feeding Workers, which D11 placed
 there (Ekorn-Pipeline-Futures db7dcdb49bbc9cacd12b5bad73c0f26c1cf58bf9).
-**Next:** the two references, the READMEs' decision tree, and the
-PDFs, which Iain asks for when he's ready to read them.
+Workers' reference is written too (Ekorn-Pipeline-Workers
+a5785b737f5bce270f096422ab6dcd850a10c537), with its examples tested on
+Linux, macOS and Windows by `xt/examples.t`; what it found is in
+2026-0065's What happened, and its probes' D17 to D20 in that record's
+decisions. **Next:** Futures' reference, the READMEs' decision tree,
+and the PDFs, which Iain asks for when he's ready to read them.
 
 **Workers' how-to, to start cold.** In `../Ekorn-Pipeline-Workers`
 (at 915c1f298ebb9e81962e2287a41d25f5f4b1d680):

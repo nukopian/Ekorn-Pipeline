@@ -597,7 +597,34 @@ job green, and this item leaves the roadmap.
   Workers was installed again in the `perl-*@ekorn-pipeline` and
   `perl-*@dbix-squirrel-2` libraries, from that commit, with a message
   to DBIx-Squirrel's session on what changed since its last copy.
-- **Left:** the references, the READMEs' decision tree and the PDFs,
+- **The reference, 2026-11-29** (Ekorn-Pipeline-Workers
+  a5785b737f5bce270f096422ab6dcd850a10c537): `docs/REFERENCE.md`,
+  made into Ekorn::Pipeline::Workers::Manual::Reference, as 2026-0064's
+  record asks: fresh perls first, and why; each stage and option; what
+  the function is given, and what crosses; when workers start and end;
+  order, the window and hold; failures and stops; a Guarantees table
+  linking each promise to the how-to's recipes; who can talk to the
+  workers; and every message. Its examples run in `xt/examples.t`, each
+  alone with the modules the reference saves, in CI's `how-to` job on
+  Linux, macOS and Windows; `xt/howto.t`'s helpers for that moved to
+  `xt/lib/Programs.pm`. Probes of the code against its POD, first,
+  found D17 to D20, done before it
+  (140a6a07069e6acedfcf9b00b0747b162c14582a). What writing it found:
+  - Once the values run out, the stage's flush finishes every value it
+    holds before passing any on, as a flush gives its values at once,
+    so a stop after the stage then ends no work early: `take(2)` over
+    1, 2 and two 3-second naps waits for both. While values still come,
+    it ends them. The reference and the POD say so; a flush that gives
+    values as they're ready would need 2026-0061.
+  - In the function, `result_number` is the run's count as the value
+    reached the stage, so values sent while earlier results are held
+    see the same number; the reference says to ask for it after the
+    stage, as the how-to does.
+  - A `done` that dies only writes to STDERR, and `init_args` without
+    an `init` is given to nothing; both are documented as they are.
+  - A code reference to a sub whose module isn't loaded yet works, as
+    the stage loads the module to check the name.
+- **Left:** Futures' reference, the READMEs' decision tree and the PDFs,
   as 2026-0064's record has it; a wash-up, with `t/30-once-per.t`'s
   run on Windows as slow as one at a time; and the first release, which
   Iain agrees.

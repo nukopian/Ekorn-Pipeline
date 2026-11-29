@@ -11,10 +11,12 @@ edb180d8d442c3b8a39f1621d20a70c5303ba126; Ekorn-Pipeline-Futures
 
 **What:** a `docs/REFERENCE.md` for each of Ekorn-Pipeline-Workers and
 Ekorn-Pipeline-Futures, made into a manual by its `scripts/manuals`,
-with its examples tested. Recommended order, to confirm with Iain at
-the start: Workers' first, as its behaviour changed in D13 to D16 and
-its POD must be checked against its guide; then Futures', once review
-comments on its how-to, if any, are folded in. This is the next step
+with its examples tested. Workers' is done (Ekorn-Pipeline-Workers
+a5785b737f5bce270f096422ab6dcd850a10c537), so Futures' is next, once
+review comments on its how-to, if any, are folded in. Workers'
+`docs/REFERENCE.md` and `xt/examples.t`, with `xt/lib/Programs.pm`,
+are the nearest model: Futures' examples need no module files, so its
+`xt/examples.t` may be simpler, and run as Ekorn's does. This is the next step
 of "The documentation of Ekorn-Pipeline-Futures and
 Ekorn-Pipeline-Workers", at the end of
 [2026-0064's record](docs/changes/2026-0064-future-stages.md): read its
@@ -54,11 +56,14 @@ passes, twice on 5.36 and once on 5.44, CI watched, and findings into
 the item's record (2026-0065 or 2026-0064) under What happened.
 
 **From Workers' reference, for Futures':** probes of Workers' code
-against its POD found four things, 2026-0065's D17 to D20. Futures'
-stages may share three: check whether a stop met in its flush keeps
+against its POD found four things, 2026-0065's D17 to D20, so probe
+Futures' the same way first. Its stages may share three: check whether a stop met in its flush keeps
 the results the flush took before it (D17), whether it takes options
 it doesn't know without a word (D19), and whether `ordered`, which
-`in_futures` takes but its POD doesn't list, is public (D20).
+`in_futures` takes but its POD doesn't list, is public (D20). And
+whether its flush, too, finishes everything it holds before passing
+any on, so a stop after the stage ends nothing early once the values
+run out, as Workers' does (2026-0065's What happened).
 
 **Lessons from the how-tos to keep:**
 
