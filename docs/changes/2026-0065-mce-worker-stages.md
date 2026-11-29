@@ -375,4 +375,5 @@ job green, and this item leaves the roadmap.
 - **`main` protected, 2026-11-29** (Ekorn-Pipeline-Workers
   e4eb8962639da3e6d78ca60b51ea1865f659f113): D9's ruleset, made that day, requiring the 14 jobs that ran
   on `develop`'s tip, DBIx-Squirrel's four among them.
-- **Left:** a wash-up; and the first release, which Iain agrees.
+- **Left:** the documentation, as 2026-0064's record has it, Workers'
+  how-to next; a wash-up; and the first release, which Iain agrees.
