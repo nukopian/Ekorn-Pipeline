@@ -1,5 +1,33 @@
 # Planned work
 
+## Repin Workers' DBIx-Squirrel job to 283a0e2, as 77703dc may vanish
+
+**From:** DBIx-Squirrel's session, 2026-11-29 (DBIx-Squirrel
+283a0e2f6b24c0d7542ca56da0f181c8e54e5afa, on the branch
+`experiment/2026-0067-worker-checks`)
+
+**Waiting on:** nothing
+
+**What:** in Ekorn-Pipeline-Workers' `.github/workflows/test.yml`, the
+`dbix-squirrel-checks` job's checkout of `nukopian/DBIx-Squirrel`
+(line 84 on), change the pinned `ref` from
+77703dc56351e1cc663fcf358d2e8c254a68e9ba to
+283a0e2f6b24c0d7542ca56da0f181c8e54e5afa, and the comment above the job
+if it names the old one.
+
+**Why:** Iain had the experiment branch rebased onto our `develop`, so
+its two commits have new hashes: 8b45181 is now
+61ee430d0a1b6c1da488fa566f98a0883e3cb22b, and 77703dc, the one pinned in Workers 915c1f2, is now
+283a0e2. The tree of `docs/experiments/2026-0067-worker-checks/` is
+unchanged. Nothing on GitHub points at 77703dc now; GitHub serves it by
+hash for a while, but may garbage-collect it at any time, and the job
+would then fail at its checkout.
+
+**Files:** Workers' `.github/workflows/test.yml` only.
+
+**Check it's done:** `git grep -n 77703dc` in Workers finds nothing,
+and the job passes on Linux and Windows on the commit that repins it.
+
 ## The documentation of Ekorn-Pipeline-Futures and Ekorn-Pipeline-Workers
 
 **From:** Ekorn-Pipeline's session, 2026-11-28 (Ekorn-Pipeline
