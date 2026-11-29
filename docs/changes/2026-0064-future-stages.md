@@ -8,7 +8,8 @@ programs that run none; amended with a second message for what's
 still waiting after its wait. D3 settled: the block reads its context before
 its first `await`, as a rule in the docs. D4 settled: `$n` counts what's
 pending, results held for their turn included. D5 settled: limits to a
-host are the HTTP client's. D6 settled: its own repository,
+host are the HTTP client's; amended: the docs use Mojo::UserAgent, as
+Net::Async::HTTP 0.50 leaves a request a round late. D6 settled: its own repository,
 Ekorn-Pipeline-Futures. D7 settled: each how-to recipe runs alone, as
 it stands, on Linux, macOS and Windows. D8 settled: the how-to holds
 the reader's hand, each recipe in the same steps. D9 settled: friction
@@ -123,6 +124,20 @@ day.
   twenty in flight were no faster than one; the docs warn of it, with
   `max_connections_per_host => 0` in the first example. Mojo::UserAgent
   needs nothing.
+
+  Amended on 2026-11-29, by Iain, as recommended: the docs' examples,
+  the synopses and the how-to's web requests use Mojo::UserAgent, not
+  Net::Async::HTTP. Its version 0.50, the newest, leaves a request
+  waiting a round for a busy connection even with
+  `max_connections_per_host => 0`: four requests of a second each took
+  two seconds, against one with Mojo::UserAgent, and four by its
+  default. The prototype's test sent forty requests of 100 ms, which
+  one extra round barely changes, so it passed. A patched copy in CI,
+  or a patch in the docs, was weighed and not taken: it would prove our
+  copy, not what readers install, and leave them a patch to remove.
+  Limits to a host stay the client's. The how-to has a note saying
+  why, with the times and versions; 2026-0066 reports it upstream, and
+  brings Net::Async::HTTP's recipes back once a release fixes it.
 - [x] **D6.** Where does it live, and what's it called? Its own
   repository and distribution, Ekorn-Pipeline-Futures, with
   the module Ekorn::Pipeline::Futures and the stages `in_futures` and
@@ -282,5 +297,36 @@ job green, and this item leaves the roadmap.
     as printing, so it expected nothing of a recipe timing its runs.
     It does now, here and in Ekorn's copy, whose examples' tests pass
     as before.
+- **D12, 2026-11-29** (Ekorn-Pipeline-Futures
+  9a2be0d3f6d83e554bc562574e3320e22a71226e): both stages exported by
+  default, with `t/40-exports.t`; the how-to's first mistake is now
+  `sleep` in place of `await`.
+- **What chapter 2 found,** 2026-11-29, by D9:
+  - Net::Async::HTTP 0.50 leaves a request a round late, which D5's
+    amendment and 2026-0066 take up.
+  - Probing Mojo for the later chapters before switching, as Iain
+    asked whether it too might fail us: a stop with rejections after
+    it, a real connection failure, the user agent's own timeout, a race
+    against a timer, 200 requests 50 at a time, and exiting with
+    requests in flight all ran without warnings. Mojo's one limit, a
+    promise that can't be cancelled, is known, documented and tested.
+  - A failure that's a string, as Mojo's "Connection refused" is, named
+    the stage's own line, as Future and Mojo::Promise croak it from
+    `AWAIT_GET`. The stage now takes that off, matching the file by its
+    name's end (Ekorn-Pipeline-Futures
+    2eb8de605e2f672da9931e71faeeb735a1407c7d).
+  - `scripts/coverage` covered a stale `blib/`, left by the install
+    from the working copy, as Devel::Cover puts `blib/lib` first; it
+    now refuses to run with one there, and the install step removes it.
+  - `use Mojo::Base` turns every warning back on, so
+    `use experimental qw(try)` must come after it; and a Mojo
+    rejection's string takes the line of the reader's `await`. The
+    recipes say both.
+  - The README said a stop cancels what's in flight, which a
+    Mojo::Promise can't be; it now says where it can be, as the POD did.
+- **Chapter 2 and the synopses, 2026-11-29** (Ekorn-Pipeline-Futures
+  8ea9ab6ada90541bda91b332c8ade4551d99a58d and
+  67b45b7cfef79f980165fa2808958c6c216fadff): six recipes on
+  Mojo::UserAgent, and the note on Net::Async::HTTP.
 - **Left:** branch protection on `main`, Iain's; a wash-up; and the
   first release, which Iain agrees.
