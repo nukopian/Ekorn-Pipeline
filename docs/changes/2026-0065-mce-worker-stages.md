@@ -17,9 +17,9 @@ each program, found with FindBin. D11 settled: Futures installed from
 its git `develop` until it's on CPAN. D12 settled: the how-to's files
 and CPU work use Perl's own modules. D13 settled: an error object
 crosses as it was. D14 settled: the messages say "the function", not
-"block". D15 settled: the messages count values from 1. D16 open:
-how a worker proves it's the program's, as its token is on its command
-line.
+"block". D15 settled: the messages count values from 1. D16 settled:
+a worker's token in its environment, not its command line, from
+`/dev/urandom` where there is one.
 
 **Started:** 2026-11-28, in Ekorn-Pipeline-Workers
 709bd6b037ba3243cd53817a13a905c2547dbee6
@@ -371,7 +371,7 @@ Iain settled them on 2026-11-29, in the chat, as the how-to started.
   count from 1: count from 1? Yes. Settled on 2026-11-29, by Iain, as
   recommended.
 
-- [ ] **D16.** How does a worker prove it's the program's own? Now,
+- [x] **D16.** How does a worker prove it's the program's own? Now,
   the pool makes a token of 32 hex digits from `rand`, and gives it to
   each worker on its command line, with the port; a connection is taken
   for a worker only if its first frame has the token and the pid of a
@@ -406,6 +406,10 @@ Iain settled them on 2026-11-29, in the chat, as the how-to started.
   standard input, which `system 1` on Windows can't give without a pipe
   of its own; and a socket only the user can open, such as a Unix
   socket in a private folder, which Windows' Perls don't all have.
+
+  Settled on 2026-11-29, by Iain, as recommended: "I can't come up
+  with a better way". Done the same day, with the guide's answer put
+  right (Ekorn-Pipeline-Workers b7838eb2a96fb2aece8ec35f085e16b56cb2ddb0).
 
 ## The plan
 
