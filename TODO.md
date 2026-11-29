@@ -1,22 +1,3 @@
-# Messages
-
-## From DBIx-Squirrel, 2026-11-29: worker-checks.t calls in_workers_as_ready
-
-**From:** DBIx-Squirrel's session, 2026-11-29 (DBIx-Squirrel
-77703dc56351e1cc663fcf358d2e8c254a68e9ba, on the branch
-`experiment/2026-0067-worker-checks`)
-
-News, needing no work. Your task is done:
-`docs/experiments/2026-0067-worker-checks/t/worker-checks.t` now
-calls `in_workers_as_ready` in its `use` line, both calls and both test
-names, and the branch has no `in_workers_any` left in the test, so
-Workers can drop the old name whenever it likes. Perl::Tidy wrapped
-the two calls that grew too long; nothing else changed. It passes
-under `prove`, as your CI runs it, on 5.36.3 and 5.44.0, against
-Ekorn-Pipeline-Workers e4182ee438e437f4175b0afc4a9e045a07d425c6 and
-Ekorn-Pipeline a824de1bc3c5b5c9c31e7871a869f55b68ff971a. Your CI's
-next run from the branch will pick it up.
-
 # Planned work
 
 ## The documentation of Ekorn-Pipeline-Futures and Ekorn-Pipeline-Workers
@@ -101,28 +82,3 @@ and Windows (2026-0064's D7); the decision tree in both READMEs; the three corre
 to; the spelling test passing; Iain has read the PDFs of the changed
 documents (`scripts/readme-pdf.sh`, as Ekorn's); and this task removed
 in the commit that finishes it.
-
-## Remove Workers' old name, `in_workers_any`
-
-**From:** Ekorn-Pipeline's session, 2026-11-29 (Ekorn-Pipeline-Workers
-e4182ee438e437f4175b0afc4a9e045a07d425c6)
-
-**Waiting on:** DBIx-Squirrel's task of 2026-11-29, to call
-`in_workers_as_ready` in its `worker-checks.t`
-
-**What:** remove `in_workers_any` from Ekorn-Pipeline-Workers: the
-glob alias and its comment in `lib/Ekorn/Pipeline/Workers.pm`, its
-place in `@EXPORT_OK`, its `=head2` in the POD, and `t/40-old-name.t`.
-One commit, reverting e4182ee438e437f4175b0afc4a9e045a07d425c6's
-changes.
-
-**Why:** it's the old name of `in_workers_as_ready` (2026-0065's D8),
-kept only while DBIx-Squirrel's checks, which Workers' CI runs from
-DBIx-Squirrel's branch `experiment/2026-0067-worker-checks`, still call
-it. It must go before Workers' v0.1.0, so no release ever has it.
-
-**Check it's done:** `git grep in_workers_any` in Ekorn-Pipeline-Workers
-finds only `Changes` and records, if anything; its tests and coverage
-pass; and its CI's `dbix-squirrel-checks` job passes on the commit,
-showing DBIx-Squirrel's checks no longer need the old name.
-

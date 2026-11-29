@@ -301,6 +301,10 @@ D6, each saying how.
   name, until they call the new one, and to remove it before v0.1.0
   (Ekorn-Pipeline-Workers e4182ee438e437f4175b0afc4a9e045a07d425c6),
   rather than hold the push or let that job fail meanwhile.
+  DBIx-Squirrel's checks moved to the new name the same day
+  (DBIx-Squirrel 77703dc56351e1cc663fcf358d2e8c254a68e9ba), and the
+  alias went, so no release has it (Ekorn-Pipeline-Workers
+  b0769529d598067dc7add26df37f806aa7f72681).
 
 ## The plan
 
