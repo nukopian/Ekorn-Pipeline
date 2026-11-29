@@ -38,6 +38,16 @@ connections, every run, with pipelining on or off, against both
 servers. Net::Async::HTTP's own tests haven't been run with the fix:
 running code downloaded from CPAN needs Iain's say.
 
+The `cancel` came in with 0.37, of 2014-12-13, whose Changes say "Cancel
+pending connect Futures if pipelining means an existing connection can
+be reused; handles failures better (RT99142)", so every release since,
+to 0.50, has it. 0.36's `ready` cancels nothing, as the first, looser
+fix tried here, which also gave 1.0 second, but opens a connection that
+an existing one made unneeded. The fix below keeps the cancel for that
+case, when no other request is waiting, which `t/90rt99142.t`, 0.37's
+test of it, should show still holds. An older release is no way round:
+0.36 is of 2014, without 0.37's other fixes, and hasn't been tried.
+
 Measured on macOS with Perl 5.36.3, Net::Async::HTTP 0.50 (the newest,
 of 2024-10-22), Net::Async::HTTP::Server 0.15, IO::Async 0.805 and
 Future 0.54, in the `perl-5.36.3@ekorn-pipeline-futures` library.
@@ -74,7 +84,9 @@ remove.
    ```
 
    If both pass, the report's "I haven't run the distribution's own
-   tests with it" becomes "Its own tests pass with it".
+   tests with it" becomes "Its own tests pass with it, `t/90rt99142.t`
+   included". If `t/90rt99142.t` fails, the fix undoes 0.37's, and the
+   report should say so, rather than offer it.
 2. Iain sends the report, and this record gets its ticket's number.
 3. When a release fixes it: the how-to's Net::Async::HTTP recipes, as
    chapter 2's Mojo::UserAgent ones; the aside removed; `cpanfile`'s
@@ -181,7 +193,7 @@ $ready->connecting and $ready->connecting->cancel;
 ```
 
 That's right when an existing connection frees up: the attempt isn't
-needed any more. But when several new connections finish connecting
+needed any more, which is what 0.37 added it for (RT99142). But when several new connections finish connecting
 out of order, the first to finish takes the first request in the
 queue, and cancels the attempt made for it, which is still connecting.
 Each later connection does the same, and the last request is left with
@@ -190,7 +202,8 @@ no connection of its own, waiting for one to finish its request.
 #### A possible fix
 
 Cancel the attempt only when no other request is waiting, as it could
-still serve one:
+still serve one, which keeps 0.37's cancel for the case it was added
+for:
 
 ```diff
 --- a/lib/Net/Async/HTTP/Connection.pm
