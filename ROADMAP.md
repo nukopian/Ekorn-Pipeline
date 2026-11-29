@@ -60,7 +60,7 @@ Windows included, and now a distribution of its own,
 run from this session; [its record](docs/changes/2026-0064-future-stages.md)
 has the decisions and the plan.
 
-**Decisions:** D1 to D13 settled: whatever `await` takes; not inside
+**Decisions:** D1 to D14 settled: whatever `await` takes; not inside
 a running loop, with a message for what's still waiting; context read
 before the first `await`; `$n` counts what's pending; limits to a host
 are the client's, the docs using Mojo::UserAgent; its own repository,
@@ -68,7 +68,7 @@ Ekorn-Pipeline-Futures; the how-to's recipes run alone, on three
 systems, holding the reader's hand, with friction fixed as found;
 DBIx::Squirrel only outside the loop; I/O and CPU in the guide that
 fits; both stages exported by default; `in_futures_any` renamed
-`in_futures_as_ready`.
+`in_futures_as_ready`; `main` protected by a ruleset before it exists.
 
 ### 2026-0065. Stages that run each value in a worker process
 
@@ -88,11 +88,12 @@ DBIx-Squirrel's checks of its rows pass through it, on Windows too.
 [Its record](docs/changes/2026-0065-mce-worker-stages.md) has the
 decisions.
 
-**Decisions:** D1 to D8 settled: workers start at a run's first value;
+**Decisions:** D1 to D9 settled: workers start at a run's first value;
 `init` and `done`, named; a pool for each run; a worker connects for
 itself; proved on Windows; its own repository, Ekorn-Pipeline-Workers;
 fresh perls on every platform, blocks named or code references to
-named subs; `in_workers_any` renamed `in_workers_as_ready`.
+named subs; `in_workers_any` renamed `in_workers_as_ready`; `main`
+protected by a ruleset before it exists.
 
 ## Next
 

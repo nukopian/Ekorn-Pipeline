@@ -11,7 +11,8 @@ by a workflow on its experiment branch first; it was. D6 settled: its
 own repository, Ekorn-Pipeline-Workers. D7 settled: workers are fresh
 perls on every platform, their blocks named, or code references to
 named subs in modules. D8 settled: `in_workers_any` renamed
-`in_workers_as_ready`.
+`in_workers_as_ready`. D9 settled: `main` protected by a ruleset,
+before it exists.
 
 **Started:** 2026-11-28, in Ekorn-Pipeline-Workers
 709bd6b037ba3243cd53817a13a905c2547dbee6
@@ -305,6 +306,12 @@ D6, each saying how.
   (DBIx-Squirrel 77703dc56351e1cc663fcf358d2e8c254a68e9ba), and the
   alias went, so no release has it (Ekorn-Pipeline-Workers
   b0769529d598067dc7add26df37f806aa7f72681).
+- [x] **D9.** How is `main` protected, when it doesn't exist until the
+  first release? As Futures' is, by a ruleset on `refs/heads/main`.
+  Settled on 2026-11-29, by Iain, as recommended; the rules and the
+  reasons are 2026-0064's D14. DBIx-Squirrel's checks are among the
+  required jobs, so the first release waits on them too
+  (Ekorn-Pipeline-Workers e4eb8962639da3e6d78ca60b51ea1865f659f113).
 
 ## The plan
 
@@ -365,5 +372,7 @@ job green, and this item leaves the roadmap.
   once they're committed, as Minilla gathers files from git, and all its
   tests pass, the five release tests among them. Iain had `TODO.md`
   removed, the next steps being this plan.
-- **Left:** branch protection on `main`, Iain's; a wash-up; and the
-  first release, which Iain agrees.
+- **`main` protected, 2026-11-29** (Ekorn-Pipeline-Workers
+  e4eb8962639da3e6d78ca60b51ea1865f659f113): D9's ruleset, made that day, requiring the 14 jobs that ran
+  on `develop`'s tip, DBIx-Squirrel's four among them.
+- **Left:** a wash-up; and the first release, which Iain agrees.

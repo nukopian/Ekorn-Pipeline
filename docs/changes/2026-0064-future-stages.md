@@ -17,7 +17,8 @@ the recipes find is fixed as it's found. D10 settled: DBIx::Squirrel
 only outside the loop, as a source or a sink. D11 settled: a pipeline
 of I/O and CPU work goes in the guide its workload fits, with why.
 D12 settled: both stages exported by default. D13 settled:
-`in_futures_any` renamed `in_futures_as_ready`.
+`in_futures_any` renamed `in_futures_as_ready`. D14 settled: `main`
+protected by a ruleset, before it exists.
 
 **Started:** 2026-11-28, in Ekorn-Pipeline-Futures
 877b94be6b9b1ebb87799efd7f138cce5fdd90c8
@@ -239,6 +240,19 @@ how-to starts.
   Nothing is released, so nothing outside these repositories called
   the old name (Ekorn-Pipeline-Futures
   32b3ccb516bf9fdebfd507697d45f65a830cb236).
+- [x] **D14.** How is `main` protected, when it doesn't exist until the
+  first release? By a ruleset on `refs/heads/main`, with the rules
+  Ekorn-Pipeline's classic branch protection has: signed commits, a
+  linear history, every CI job passing, by name, from GitHub Actions,
+  and no force-push or deletion, with no one able to bypass it.
+  Settled on 2026-11-29, by Iain, as recommended. Classic protection
+  needs the branch, so it would match Ekorn-Pipeline's only from just
+  after the first release, leaving that push unchecked; making `main`
+  now would move it before a release. A ruleset holds before the
+  branch exists, so the first release's push is checked too. It's a
+  different mechanism from Ekorn-Pipeline's, so the distribution's
+  `docs/MAINTAINING.md` says how to read it and change its checks
+  (Ekorn-Pipeline-Futures 5038ecc15ea63680feae05481d500c6483725476). Workers' is the same (2026-0065's D9).
 
 ## The plan
 
@@ -422,5 +436,7 @@ job green, and this item leaves the roadmap.
   made of the how-to, learning paths near its start. Iain chose to
   write Workers' how-to next, before either reference; `TODO.md` has
   how to start it cold.
-- **Left:** branch protection on `main`, Iain's; a wash-up; and the
-  first release, which Iain agrees.
+- **`main` protected, 2026-11-29** (Ekorn-Pipeline-Futures
+  5038ecc15ea63680feae05481d500c6483725476): D14's ruleset, made that day, requiring the 14 jobs that ran
+  on `develop`'s tip, the how-to's three among them.
+- **Left:** a wash-up; and the first release, which Iain agrees.
