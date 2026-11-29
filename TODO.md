@@ -68,8 +68,8 @@ each), `xt/` tests of their examples, `README.pod`, the modules' POD,
 `minil.toml` if the manuals' POD files need it, and `Changes`.
 
 **Check it's done:** both how-tos and references written, made into
-manuals, their examples run by `xt/` in CI and passing on Linux and
-Windows; the decision tree in both READMEs; the three corrections held
+manuals, their examples run by `xt/` in CI and passing on Linux, macOS
+and Windows (2026-0064's D7); the decision tree in both READMEs; the three corrections held
 to; the spelling test passing; Iain has read the PDFs of the changed
 documents (`scripts/readme-pdf.sh`, as Ekorn's); and this task removed
 in the commit that finishes it.

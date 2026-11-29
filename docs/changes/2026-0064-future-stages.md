@@ -9,7 +9,12 @@ still waiting after its wait. D3 settled: the block reads its context before
 its first `await`, as a rule in the docs. D4 settled: `$n` counts what's
 pending, results held for their turn included. D5 settled: limits to a
 host are the HTTP client's. D6 settled: its own repository,
-Ekorn-Pipeline-Futures.
+Ekorn-Pipeline-Futures. D7 settled: each how-to recipe runs alone, as
+it stands, on Linux, macOS and Windows. D8 settled: the how-to holds
+the reader's hand, each recipe in the same steps. D9 settled: friction
+the recipes find is fixed as it's found. D10 settled: DBIx::Squirrel
+only outside the loop, as a source or a sink. D11 settled: a pipeline
+of I/O and CPU work goes in the guide its workload fits, with why.
 
 **Started:** 2026-11-28, in Ekorn-Pipeline-Futures
 877b94be6b9b1ebb87799efd7f138cce5fdd90c8
@@ -132,6 +137,62 @@ day.
   public and empty, the same day, and has this session keep control of
   it, and of the distribution, until it can stand alone with its own
   roadmap; until then its decisions stay here.
+
+D7 to D11 are about the how-to, `docs/HOWTO.md`, which `TODO.md`'s
+task for the documentation asks for. Iain settled them on 2026-11-29,
+in the chat, before any of it was written. Ekorn-Pipeline-Workers'
+how-to follows the same, as 2026-0065's record will say when its
+how-to starts.
+
+- [x] **D7.** How are the how-to's recipes tested? Each runs alone, as
+  it stands, in a fresh perl, with every `use` it needs and nothing
+  added by the test, and prints what its comments say; an error a
+  recipe shows is caught and printed, so its message is checked too.
+  Waiting is shown with timers, such as IO::Async's `delay_future`
+  and `Mojo::Promise->timer`, standing in for requests; a recipe about
+  an HTTP client starts a server of its own, in the recipe, marked as
+  the part to leave out for real URLs. What the recipes use, the
+  loops, clients and async subs, is required `on develop` in
+  `cpanfile`, so `xt/` fails without it rather than skipping. `xt/`
+  runs in CI on Linux, macOS and Windows. Settled on 2026-11-29. Ekorn's
+  `xt/howto.t` runs its how-to as one program, each example after the
+  first, which would let a recipe missing a `use` pass on an earlier
+  one's; timers need nothing and give the same output every run; and a
+  guide promising every recipe runs everywhere needs CI to show it.
+- [x] **D8.** What shape is the how-to? It holds the reader's hand,
+  leaving nothing to guess, as packages telling half the story don't.
+  Every recipe takes the same steps: the problem; what to install, as a
+  command; the whole program; exactly what it prints; how it works,
+  line by line where it matters; what can go wrong, with the message
+  and the fix; and where next. Beside the recipes: a primer on
+  Futures, promises and loops, for readers who've used none; one
+  problem solved three ways, an ordinary stage, Futures and Workers,
+  timed, so the reader sees why the work is split between two
+  distributions; troubleshooting by message, a recipe making each
+  DIAGNOSTICS entry; and what differs on Windows, where it does. Its
+  recipes build on Ekorn-Pipeline's sources, stages, sinks,
+  composition and functions taking stages, to show the parts solving
+  problems together. Settled on 2026-11-29. Portability and the split
+  of workloads were built for good reasons; the docs are where users
+  see them, and accessible docs raise what the code is worth.
+- [x] **D9.** What happens to friction a recipe finds? It's fixed as
+  it's found, before the next recipe, in its own commit, with a
+  decision here where it needs one. Whether to export the stages by
+  default is one, decided by how often the recipes need the import,
+  not beforehand. Settled on 2026-11-29. The recipes are the first
+  real use of the stages, so they're where awkwardness shows.
+- [x] **D10.** Does DBIx::Squirrel belong in Futures' how-to? Only
+  outside the loop: as the source of the values, or the sink of the
+  results, never inside a block, with the caveats said in the recipe.
+  A DBI call in a block runs with the loop stopped, holding up every
+  request in flight, and that's Workers' work. DBIx::Squirrel and
+  DBD::SQLite are then required `on develop`. Settled on 2026-11-29, by
+  Iain: database work isn't Futures' kind of workload.
+- [x] **D11.** Where does a pipeline doing I/O and then work for the
+  CPU go: Futures' how-to or Workers'? The guide whose workload it
+  most fits, saying why, and the other links to it. Settled on
+  2026-11-29. Which that is gets decided, with the reasons, when its
+  recipe is written.
 
 ## The plan
 
