@@ -517,6 +517,35 @@ job green, and this item leaves the roadmap.
     time, against a bound of 2.25 s; the job passed when run again.
     Its bound was loosened once already, for 1.54 s; a time this near
     serial is left for the wash-up to look into, not loosened again.
-- **Left:** the rest of Workers' how-to, chapter 6 on; then the
-  documentation, as 2026-0064's record has it; a wash-up; and the first
-  release, which Iain agrees.
+- **The how-to finished, 2026-11-29** (Ekorn-Pipeline-Workers
+  2b8868c5ae0b714ffa82db2af8972981c769e0e3,
+  42a53b53f92e30588be9ada346a891d19a2722bd,
+  11f434ececeb78dd13c9c1d884e8ef8d66246aa0,
+  c0df2d1a8f686c47be38ec146d5aeb0c8de4d419,
+  25c892f81bc5283ffbb1cd7bd265028131e3fb52,
+  81f5d4c692c7c670e33456be713d13d225187b59,
+  8effcd6928cc75f318cb3d3522e8822ed328b4a2,
+  40446dfea9cd527de7c7b8f3bf89972b3388c18b and
+  edb180d8d442c3b8a39f1621d20a70c5303ba126): chapters 6 to 12, on
+  failures, what starting costs, work for the CPU, building on the
+  stages, whole problems, limits and every message, and questions;
+  then an appendix and learning paths, as Futures' guide has. In all,
+  55 recipes, of 66 programs and 58 modules, each passing CI on Linux,
+  macOS and Windows. Chapter 10 has 2026-0064's D8 one problem three
+  ways, and its D11 Futures feeding Workers, placed here as the workers
+  are the half with rules to follow; Futures' guide points to both. At
+  Iain's word, the questions chapter says it answers questions a reader
+  may have, not those people ask first, in both guides. What they
+  found, by 2026-0064's D9:
+  - A worker's token was on its command line, which every user of the
+    computer can read: D16, settled and done
+    (b7838eb2a96fb2aece8ec35f085e16b56cb2ddb0).
+  - DBIx::Squirrel's `iterate` with a sink at its end gives the sink's
+    result at once, not an iterator; the report recipe says so.
+  - The examples' helper reads a program's output only from comments
+    after a statement that prints on one line, so recipes print in
+    short loops, never with a `for` on a second line.
+- **Left:** the references, the READMEs' decision tree and the PDFs,
+  as 2026-0064's record has it; a wash-up, with `t/30-once-per.t`'s
+  run on Windows as slow as one at a time; and the first release, which
+  Iain agrees.

@@ -516,16 +516,21 @@ by default, and D13, `_any` renamed `_as_ready`. Workers'
 are still `@EXPORT_OK`: make them `@EXPORT` when its how-to starts, with a test, its POD and `Changes`,
 as Futures' commit for D12 did.
 
-**Where it stands, 2026-11-29:** Futures' how-to is written
-(Ekorn-Pipeline-Futures d519accd0dc50ea94dc35332e5791804916a5f2c): a primer, eleven
-chapters of recipes, 63 in all, learning paths, and an appendix of what
-the recipes prove and what writing them found, every program tested
-alone on Linux, macOS and Windows by `xt/howto.t`. Iain is having it
-reviewed; review comments go into it, recipes re-run after each. Its
-progress and findings are in 2026-0064's What happened. **Next, as Iain
-decided: Workers' how-to, before either reference.** Then the two
-references, the READMEs' decision tree, and the PDFs, which Iain asks
-for when he's ready to read them.
+**Where it stands, 2026-11-29, evening:** both how-tos are written.
+Futures' (Ekorn-Pipeline-Futures d519accd0dc50ea94dc35332e5791804916a5f2c):
+a primer, eleven chapters of recipes, 63 in all, learning paths, and an
+appendix of what the recipes prove and what writing them found; Iain is
+having it reviewed, and review comments go into it, recipes re-run
+after each. Workers' (Ekorn-Pipeline-Workers
+edb180d8d442c3b8a39f1621d20a70c5303ba126), by the steps below: a
+primer, twelve chapters, 55 recipes of 66 programs and 58 modules,
+learning paths, and an appendix; its progress and findings are in
+2026-0065's What happened. Every program in both is tested alone on
+Linux, macOS and Windows by `xt/howto.t`. Futures' guide points to
+Workers' three ways, and its Futures feeding Workers, which D11 placed
+there (Ekorn-Pipeline-Futures db7dcdb49bbc9cacd12b5bad73c0f26c1cf58bf9).
+**Next:** the two references, the READMEs' decision tree, and the
+PDFs, which Iain asks for when he's ready to read them.
 
 **Workers' how-to, to start cold.** In `../Ekorn-Pipeline-Workers`
 (at 915c1f298ebb9e81962e2287a41d25f5f4b1d680):
