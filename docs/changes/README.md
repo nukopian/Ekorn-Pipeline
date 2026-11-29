@@ -88,7 +88,7 @@ Steps, Done when.
 Newest id first.
 
 - [Text::CSV required, not
-  recommended](2026-0068-text-csv-required.md), roadmap 2026-0068: in progress.
+  recommended](2026-0068-text-csv-required.md), roadmap 2026-0068: shipped in v0.5.1.
 - [Net::Async::HTTP's connections, reported
   upstream](2026-0066-net-async-http-connections.md), roadmap 2026-0066: not started.
 - [Stages that run each value in a worker
@@ -96,7 +96,7 @@ Newest id first.
 - [Stages that wait on Futures and promises, for concurrent
   I/O](2026-0064-future-stages.md), roadmap 2026-0064: in progress.
 - [The README, for readers who know transducers or
-  streams](2026-0063-transducers-and-streams.md), roadmap 2026-0063: shipped, unreleased.
+  streams](2026-0063-transducers-and-streams.md), roadmap 2026-0063: shipped in v0.5.1.
 - [Tests that try to break each promise](2026-0062-tests-that-try-each-promise.md),
   roadmap 2026-0062: shipped.
 - [Where a value came from, through stages that hold values

@@ -1,6 +1,6 @@
 # 2026-0068. Text::CSV required, not recommended
 
-**Status:** in progress
+**Status:** shipped in v0.5.1
 
 **Decisions:** D1 settled: Text::CSV a runtime requirement, as
 JSON::MaybeXS is, superseding 2026-0049's D1.

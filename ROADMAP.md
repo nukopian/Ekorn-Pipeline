@@ -104,8 +104,8 @@ the distributions built on Ekorn, and their readers, no longer install
 it for themselves: DBIx-Squirrel recommends it itself, and
 Ekorn-Pipeline-Futures' CI installs it by name. It supersedes
 2026-0049's D1, and ships as v0.5.1.
-Step 1, the change, is done; the release waits on Iain, and the
-messages on the release.
+Shipped in v0.5.1; left are the message to DBIx-Squirrel, and
+Futures' and Workers' own Text::CSV lines dropped.
 [Its record](docs/changes/2026-0068-text-csv-required.md) has the plan.
 
 **Decisions:** D1 settled: required, as JSON::MaybeXS is.

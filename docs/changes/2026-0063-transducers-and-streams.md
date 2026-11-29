@@ -1,6 +1,6 @@
 # 2026-0063. The README, for readers who know transducers or streams
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.5.1
 
 **Decisions:** D1 settled: a short README section, not the pitch.
 D2 settled: DBIx-Squirrel told by a message, its README its own call.

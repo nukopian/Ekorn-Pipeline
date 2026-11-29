@@ -2,8 +2,15 @@ Revision history for Ekorn-Pipeline
 
 Unreleased
 
+v0.5.1 2026-11-29
+
     Text::CSV is required, and the README places stages beside
     transducers and streams.
+
+    Text::CSV comes with Ekorn, so what's built on it needn't name it
+    (roadmap 2026-0068), and the README has a section for readers who
+    know transducers, streams or iterators (roadmap 2026-0063). Nothing
+    a stage depends on changes, so it's a v0.5.1.
 
     - Text::CSV is required, no longer only recommended, so from_csv
       and to_csv work wherever Ekorn is, and what's built on Ekorn
