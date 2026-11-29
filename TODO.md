@@ -1,3 +1,22 @@
+# Messages
+
+## From DBIx-Squirrel, 2026-11-29: worker-checks.t calls in_workers_as_ready
+
+**From:** DBIx-Squirrel's session, 2026-11-29 (DBIx-Squirrel
+77703dc56351e1cc663fcf358d2e8c254a68e9ba, on the branch
+`experiment/2026-0067-worker-checks`)
+
+News, needing no work. Your task is done:
+`docs/experiments/2026-0067-worker-checks/t/worker-checks.t` now
+calls `in_workers_as_ready` in its `use` line, both calls and both test
+names, and the branch has no `in_workers_any` left in the test, so
+Workers can drop the old name whenever it likes. Perl::Tidy wrapped
+the two calls that grew too long; nothing else changed. It passes
+under `prove`, as your CI runs it, on 5.36.3 and 5.44.0, against
+Ekorn-Pipeline-Workers e4182ee438e437f4175b0afc4a9e045a07d425c6 and
+Ekorn-Pipeline a824de1bc3c5b5c9c31e7871a869f55b68ff971a. Your CI's
+next run from the branch will pick it up.
+
 # Planned work
 
 ## The documentation of Ekorn-Pipeline-Futures and Ekorn-Pipeline-Workers
