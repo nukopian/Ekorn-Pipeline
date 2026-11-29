@@ -127,10 +127,10 @@ messages, the order stages run in, and what Stop and Gather do are its
 behaviour too. What's new grows here; a fix to code both have goes to
 DBIx-Squirrel as a task.
 
-- **Its `cpanfile` has the range it requires,** now `>= v0.4.3,
-  < v0.5.0`. A v0.4.x only fixes or adds. A change to behaviour users'
+- **Its `cpanfile` has the range it requires,** now `>= v0.5.0,
+  < v0.6.0`. A v0.5.x only fixes or adds. A change to behaviour users'
   stages depend on, a public name dropped or renamed (`DumpSecrets`
-  included, which it ties to), or a protocol changed, is v0.5.0, with a
+  included, which it ties to), or a protocol changed, is v0.6.0, with a
   task for DBIx-Squirrel. Say so in the commit message and `Changes`.
 - **It imports Ekorn's names one by one;** its
   `lib/DBIx/Squirrel/Tooling.pm` and modules are the list. A name added
