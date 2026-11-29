@@ -21,7 +21,8 @@ settled: limit 6 left to 2026-0059.
 **Origin:** a task in `TODO.md` from Ekorn-Pipeline's session,
 2026-11-27, out of prototyping 2026-0059 (the branch
 `experiment/2026-0059-worker-stages`, at
-f3316bb3fc43185b956e27c37d43940f6db27305), with three messages from
+f3316bb3fc43185b956e27c37d43940f6db27305, archived as the tag
+`archive/2026-0059-worker-stages` on 2026-11-29), with three messages from
 DBIx-Squirrel's session the same day (DBIx-Squirrel
 ac055b84aa0b736bca23c198b211891887cc7c5c)
 
@@ -367,7 +368,8 @@ reviews; each kept with the options weighed and why.
 
 **What:** D1 to D19, from the fifth design on the branch
 `experiment/2026-0059-worker-stages`, at
-761ffdd0d7e14bc45794944c866fd25df60caf9a
+761ffdd0d7e14bc45794944c866fd25df60caf9a, archived as the tag
+`archive/2026-0059-worker-stages`
 (`docs/experiments/2026-0059-worker-stages/where-values-came-from/holds.patch`).
 `_make_run` reads `holds` from a gather's or an `EKORN_STAGE`'s parts
 by name, and croaks beside a pipeline; a run with such a stage takes

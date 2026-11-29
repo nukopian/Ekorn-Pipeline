@@ -3,7 +3,7 @@
 What Ekorn-Pipeline means to do, and why. [Changes](Changes) says what
 each release did, and the [README](README.md) what it is now.
 
-Last id: 2026-0068.
+Last id: 2026-0069.
 
 Items come in four groups:
 
@@ -41,72 +41,28 @@ dropped is deleted, and the commit that drops it names its id.
 
 ## Now
 
-### 2026-0064. Stages that wait on Futures, for concurrent I/O
-
-Added 2026-11-28. **Size:** L (5). Split from 2026-0059, whose stages
-forked their workers, which Windows can't do as Unix does.
-
-A stage whose block returns a Future or a promise, such as an `async
-sub` made with Future::AsyncAwait, keeping up to `$n` in flight and
-passing their results on in the order the values came, or as they
-finish, while it drives an event loop: many requests at once, in one
-process, for pages, REST calls and asynchronous database drivers. Its
-own distribution, on Ekorn's protocols; the run stays synchronous. It
-holds values back, so says where each came from (2026-0060), and
-would give results as they're ready with 2026-0061. Prototyped on the
-branch `experiment/2026-0064-future-stages`, on IO::Async and Mojo,
-Windows included, and now a distribution of its own,
-[Ekorn-Pipeline-Futures](https://github.com/nukopian/Ekorn-Pipeline-Futures),
-run from this session; [its record](docs/changes/2026-0064-future-stages.md)
-has the decisions and the plan.
-
-**Decisions:** D1 to D18 settled: whatever `await` takes; not inside
-a running loop, with a message for what's still waiting; context read
-before the first `await`; `$n` counts what's pending; limits to a host
-are the client's, the docs using Mojo::UserAgent; its own repository,
-Ekorn-Pipeline-Futures; the how-to's recipes run alone, on three
-systems, holding the reader's hand, with friction fixed as found;
-DBIx::Squirrel only outside the loop; I/O and CPU in the guide that
-fits; both stages exported by default; `in_futures_any` renamed
-`in_futures_as_ready`; `main` protected by a ruleset before it exists;
-a stop in the flush keeps what the flush took, a stop that isn't an
-array carries nothing, and no options; and Ekorn's own docs mention
-both, with its next release after theirs.
-
-### 2026-0065. Stages that run each value in a worker process
-
-Added 2026-11-28. **Size:** M (3). Split from 2026-0059.
-
-`in_workers`, `in_workers_as_ready` and `once_per`, as 2026-0059 had them,
-running each value in a pool of workers that are fresh perls, on every
-platform, Windows included, each talking to the parent on a socket of
-its own: for blocking libraries, such as the DBI, and work for the CPU.
-The function is named, `'Module::function'`, never a closure.
-Its own distribution,
-[Ekorn-Pipeline-Workers](https://github.com/nukopian/Ekorn-Pipeline-Workers),
-run from this session, needing nothing beyond Ekorn. Prototyped on the
-branch `experiment/2026-0065-mce-worker-stages`, where an MCE pool was
-tried first and dropped, as Windows tears its workers down;
-DBIx-Squirrel's checks of its rows pass through it, on Windows too.
-[Its record](docs/changes/2026-0065-mce-worker-stages.md) has the
-decisions.
-
-**Decisions:** D1 to D23 settled: workers start at a run's first value;
-`init` and `done`, named; a pool for each run; a worker connects for
-itself; proved on Windows; its own repository, Ekorn-Pipeline-Workers;
-fresh perls on every platform, functions named or code references to
-named subs; `in_workers_any` renamed `in_workers_as_ready`; `main`
-protected by a ruleset before it exists; the how-to's modules saved
-beside its programs; error objects cross as they are; messages say
-"the function", count from 1, and name their stage; a worker's token
-in its environment; a stop in the flush keeps what the flush took, a
-stop that isn't an array carries nothing; unknown options, and
-`init_args` without `init`, croak; `once_per`'s `ordered` documented;
-and a function no worker can load found as the stage is made.
+None.
 
 ## Next
 
-None.
+### 2026-0069. Bold around code in the manuals, as POD
+
+Added 2026-11-29. **Size:** S (2).
+
+A bold leader that starts or ends with code, such as
+``**`in_futures_any` became `in_futures_as_ready`.**``, reaches the
+POD, and so MetaCPAN, with its `**` left in, as Iain found in
+Ekorn-Pipeline-Futures' how-to. The fault is `scripts/manuals`': its
+`formatted()` takes the code spans out first, then looks for `**...**`
+within each piece between them, so bold that meets a code span is
+never paired. 49 lines have it, in all six manuals: Ekorn-Pipeline's
+how-to (4) and reference (14), Futures' (6 and 4) and Workers' (2 and
+19). The fix is in the script, all three copies, with a case in
+`xt/manuals.t`, and the manuals made again; Ekorn's next release
+carries its own, and Futures and Workers each a v0.1.1. DBIx-Squirrel
+has a copy of the script, so it gets a message, as CLAUDE.md says.
+Checked by no `**` left in any manual's POD, and the converted
+leaders reading as bold on MetaCPAN.
 
 ## Later
 

@@ -1,6 +1,6 @@
 # 2026-0064. Stages that wait on Futures and promises, for concurrent I/O
 
-**Status:** in progress
+**Status:** shipped in Ekorn-Pipeline-Futures v0.1.0
 
 **Decisions:** D1 settled: whatever `await` takes, through its
 `AWAIT_` methods. D2 settled: not inside a running loop, croaking, for
@@ -37,7 +37,8 @@ and split what they were for: concurrent I/O here, and blocking
 libraries and CPU work on MCE's workers, as 2026-0065.
 
 The prototype is on the branch `experiment/2026-0064-future-stages`, at
-25ef61e44a0a5d252057188887818ed84487d0fb, under
+25ef61e44a0a5d252057188887818ed84487d0fb, archived as the tag
+`archive/2026-0064-future-stages` on 2026-11-29, after the release, under
 `docs/experiments/2026-0064-future-stages/`, whose README has the
 design, the tests, the measurements and what was found.
 `in_futures($n, $block)` calls a block for each value, in the stage;
@@ -534,9 +535,16 @@ job green, and this item leaves the roadmap.
   some IO::Async's and some Mojo's, waits as ready by a clone of the
   oldest's kind, so runs only that one's loop while it waits; no recipe
   or caller does so, and none is documented as working.
-- **Left:** the first releases, which Iain agrees, before Ekorn's next
-  (D18). Iain makes the PDFs himself, with `scripts/readme-pdf.sh`,
-  when he wants them, as he said on 2026-11-29.
+- **Released, 2026-11-29:** Ekorn-Pipeline-Futures v0.1.0, as Iain
+  asked, from its `main`, made at
+  d38cc21228208c774274c4f1f868a18bec9d4918, with a signed tag and a
+  GitHub release, every one of `main`'s 14 required jobs passing on it,
+  and the tarball's release tests passing before the tag and from it.
+  On CPAN that night, MetaCPAN showing it about half an hour after
+  PAUSE's email. The experiment branch became the tag
+  `archive/2026-0064-future-stages`. Ekorn-Pipeline's next release,
+  v0.5.2, carries D18's mentions. Iain makes the PDFs himself, with
+  `scripts/readme-pdf.sh`, when he wants them.
 
 ## The documentation of Ekorn-Pipeline-Futures and Ekorn-Pipeline-Workers
 

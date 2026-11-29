@@ -1,6 +1,6 @@
 # 2026-0065. Stages that run each value in a worker process
 
-**Status:** in progress
+**Status:** shipped in Ekorn-Pipeline-Workers v0.1.0
 
 **Decisions:** D1 settled again: workers start at a run's first value,
 so an empty run starts none. D2 settled: `init`, with arguments from
@@ -45,7 +45,8 @@ libraries, such as the DBI, and work for the CPU; concurrent I/O went
 to 2026-0064.
 
 The prototype is on the branch `experiment/2026-0059-worker-stages`, at
-cb5f8adb21f836c0946a8b81fa7f1c37fe694985, under
+cb5f8adb21f836c0946a8b81fa7f1c37fe694985, archived as the tag
+`archive/2026-0059-worker-stages` on 2026-11-29, under
 `docs/experiments/2026-0059-worker-stages/`, whose README has what was
 found: its `where-values-came-from/workers/` is the version on
 v0.5.0's `kept_origin`. Its open questions include setting up each
@@ -92,8 +93,9 @@ settles.
 ### What DBIx-Squirrel's check found
 
 Iain had DBIx-Squirrel's session run its rows through the MCE
-prototype, on the branch `experiment/2026-0065-mce-worker-stages`
-(the task, DBIx-Squirrel 07817a337e8c8f57ee699bfa5b788093ac43ce03). It
+prototype, on the branch `experiment/2026-0065-mce-worker-stages`,
+archived as the tag `archive/2026-0065-mce-worker-stages` on
+2026-11-29 (the task, DBIx-Squirrel 07817a337e8c8f57ee699bfa5b788093ac43ce03). It
 answered on 2026-11-28 (Ekorn-Pipeline
 588f2ec544d1bd8bcef8abab099b9178827c531d), having run it against
 d40cd221bd33b7ce0047292fd76a616f90e8e95a and
@@ -476,6 +478,11 @@ day (82331ad230c83fa7e068ded30cfb0506c89627b9).
   path, as `require "./lib/My/Slow.pm"`, which `%INC` keys by that
   path, gets the second message though a worker might find it in
   `@INC`; that's left, as rare.
+
+  Amended on 2026-11-29, by Iain, as recommended, after v0.1.0: the
+  check uses `B`, a core module, which `cpanfile` didn't list beside
+  the other core modules it does; it's listed, for the next release
+  (Ekorn-Pipeline-Workers 6d31eed0c4603838cc89a357c96a566d78c4636f).
 - [x] **D22.** Every run-time message started "in_workers", and spoke
   of a value, even from `once_per` or `in_workers_as_ready`. Name the
   stage? Yes: the pool is given its stage's name, and what it sends, a
@@ -694,7 +701,17 @@ job green, and this item leaves the roadmap.
   brought up to date, and Iain kept 2026-0061 as an Idea, with the two
   limits of a flush these stages document as its evidence. Left for
   his read of the docs: long sentences, as 2026-0025 left them.
-- **Left:** the first release, which Iain agrees, before Ekorn's next
-  (2026-0064's D18). Iain makes the PDFs himself, with
-  `scripts/readme-pdf.sh`, when he wants them, as he said on
-  2026-11-29.
+- **Released, 2026-11-29:** Ekorn-Pipeline-Workers v0.1.0, as Iain
+  asked, after Futures', from its `main`, made at
+  8dcfc55ff2b4ae278ebe28c9ea42a32b2bdd7b92, with a signed tag and a
+  GitHub release, every one of `main`'s 17 required jobs passing on it.
+  The release commit's macOS how-to job failed first, on "One problem,
+  three ways", whose verdict on computing timed an ordinary stage once,
+  so one slow run made Futures seem faster; each way is now timed as
+  the fastest of three runs, a race the wash-up missed. Iain, who finds
+  macOS runners unreliable and has dropped them elsewhere, chose to
+  keep them here for now, and the docs' "Linux, macOS and Windows" as
+  written. The
+  experiment branches became the tags `archive/2026-0065-mce-worker-stages`
+  and `archive/2026-0059-worker-stages`, which it built on. Iain makes
+  the PDFs himself, with `scripts/readme-pdf.sh`, when he wants them.
