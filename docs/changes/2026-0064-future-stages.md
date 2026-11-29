@@ -16,7 +16,8 @@ the reader's hand, each recipe in the same steps. D9 settled: friction
 the recipes find is fixed as it's found. D10 settled: DBIx::Squirrel
 only outside the loop, as a source or a sink. D11 settled: a pipeline
 of I/O and CPU work goes in the guide its workload fits, with why.
-D12 settled: both stages exported by default.
+D12 settled: both stages exported by default. D13 settled:
+`in_futures_any` renamed `in_futures_as_ready`.
 
 **Started:** 2026-11-28, in Ekorn-Pipeline-Futures
 877b94be6b9b1ebb87799efd7f138cce5fdd90c8
@@ -219,6 +220,25 @@ how-to starts.
   chapter 1: every recipe needed the import, the module's whole
   purpose is its two stages, which Ekorn's rule for a default export
   names, and nothing released depends on it.
+- [x] **D13.** Is `in_futures_any` the right name? No: it's
+  `in_futures_as_ready`, and Workers' `in_workers_any` is
+  `in_workers_as_ready` with it (2026-0065's D8), so the two pairs
+  still match, as D6 had them. Settled on 2026-11-29, by Iain, as
+  recommended, after he asked how married the names were and offered
+  `ordered_futures` and `unordered_futures`, or `futures_in_order` and
+  `futures_any_order`. `_any` read like Future's `needs_any` and
+  `wait_any`, which finish at the first, and the how-to had to say
+  twice that it doesn't, as `TODO.md`'s correction 2 asked; in Future's
+  own terms, a future is ready when it's done, failed or cancelled,
+  which is when this stage passes its result on, failures included,
+  where `as_done` would mislead. `in_futures` keeps its short name, as
+  the ordered stage is the default, and reads as where the work runs,
+  as `in_workers` does; names that are nouns, such as
+  `ordered_futures`, read as a collection rather than as what's done
+  with each value, and put the order on the futures, not the results.
+  Nothing is released, so nothing outside these repositories called
+  the old name (Ekorn-Pipeline-Futures
+  32b3ccb516bf9fdebfd507697d45f65a830cb236).
 
 ## The plan
 

@@ -60,16 +60,21 @@ Windows included, and now a distribution of its own,
 run from this session; [its record](docs/changes/2026-0064-future-stages.md)
 has the decisions and the plan.
 
-**Decisions:** D1 to D6 settled: whatever `await` takes; not inside a
-running loop, with a message for what's still waiting; context read
+**Decisions:** D1 to D13 settled: whatever `await` takes; not inside
+a running loop, with a message for what's still waiting; context read
 before the first `await`; `$n` counts what's pending; limits to a host
-are the client's; its own repository, Ekorn-Pipeline-Futures.
+are the client's, the docs using Mojo::UserAgent; its own repository,
+Ekorn-Pipeline-Futures; the how-to's recipes run alone, on three
+systems, holding the reader's hand, with friction fixed as found;
+DBIx::Squirrel only outside the loop; I/O and CPU in the guide that
+fits; both stages exported by default; `in_futures_any` renamed
+`in_futures_as_ready`.
 
 ### 2026-0065. Stages that run each value in a worker process
 
 Added 2026-11-28. **Size:** M (3). Split from 2026-0059.
 
-`in_workers`, `in_workers_any` and `once_per`, as 2026-0059 had them,
+`in_workers`, `in_workers_as_ready` and `once_per`, as 2026-0059 had them,
 running each value in a pool of workers that are fresh perls, on every
 platform, Windows included, each talking to the parent on a socket of
 its own: for blocking libraries, such as the DBI, and work for the CPU.
@@ -83,11 +88,11 @@ DBIx-Squirrel's checks of its rows pass through it, on Windows too.
 [Its record](docs/changes/2026-0065-mce-worker-stages.md) has the
 decisions.
 
-**Decisions:** D1 to D7 settled: workers start at a run's first value;
+**Decisions:** D1 to D8 settled: workers start at a run's first value;
 `init` and `done`, named; a pool for each run; a worker connects for
 itself; proved on Windows; its own repository, Ekorn-Pipeline-Workers;
 fresh perls on every platform, blocks named or code references to
-named subs.
+named subs; `in_workers_any` renamed `in_workers_as_ready`.
 
 ## Next
 

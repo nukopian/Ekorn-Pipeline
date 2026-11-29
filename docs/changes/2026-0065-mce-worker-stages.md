@@ -10,7 +10,8 @@ itself, never with the parent's handle. D5 settled: proved on Windows
 by a workflow on its experiment branch first; it was. D6 settled: its
 own repository, Ekorn-Pipeline-Workers. D7 settled: workers are fresh
 perls on every platform, their blocks named, or code references to
-named subs in modules.
+named subs in modules. D8 settled: `in_workers_any` renamed
+`in_workers_as_ready`.
 
 **Started:** 2026-11-28, in Ekorn-Pipeline-Workers
 709bd6b037ba3243cd53817a13a905c2547dbee6
@@ -288,6 +289,18 @@ D6, each saying how.
   name. In Ekorn-Pipeline-Workers
   0204cc0cb8ca04e1021d16171666a52d37d70939, with tests of both forms
   through all three stages.
+- [x] **D8.** Is `in_workers_any` the right name? No: it's
+  `in_workers_as_ready`, renamed with Futures' `in_futures_any`, so the
+  two pairs still match. Settled on 2026-11-29, by Iain, as
+  recommended; the reasons are 2026-0064's D13. `in_workers` and
+  `once_per` are unchanged, and nothing released called the old name
+  (Ekorn-Pipeline-Workers ee0c4760fb1d09010a5c0b7c9ea1d52ce1ee79fa).
+  DBIx-Squirrel's checks of its rows, which this distribution's CI runs
+  from its experiment branch, call `in_workers_any`, and can't move
+  first, so Iain chose to keep it as the same sub, documented as the old
+  name, until they call the new one, and to remove it before v0.1.0
+  (Ekorn-Pipeline-Workers e4182ee438e437f4175b0afc4a9e045a07d425c6),
+  rather than hold the push or let that job fail meanwhile.
 
 ## The plan
 
