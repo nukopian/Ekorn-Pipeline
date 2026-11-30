@@ -1,6 +1,7 @@
 # 2026-0069. Bold around code in the manuals, as POD
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.5.3, and in Ekorn-Pipeline-Futures and
+Ekorn-Pipeline-Workers v0.1.1
 
 **Decisions:** None.
 
