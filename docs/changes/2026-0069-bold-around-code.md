@@ -10,6 +10,8 @@ how-to, as Iain read it on MetaCPAN
 
 **Started:** 2026-11-30
 
+**Finished:** 2026-11-30
+
 ## Background
 
 `scripts/manuals`' `formatted()` took the code spans out of a paragraph
@@ -56,4 +58,19 @@ leaders read as bold on MetaCPAN.
 - **Step 2:** a task, rather than the message the plan said:
   DBIx-Squirrel's two manuals have the fault too (27 lines), and a fix
   to code both have goes to it as a task, by CLAUDE.md.
-- **Left:** step 3.
+  Its session took the fix the same day (DBIx-Squirrel
+  d2940281411d1150c9feef01a459c9b616692e35).
+- **Step 3, 2026-11-30:** Ekorn-Pipeline v0.5.3, and
+  Ekorn-Pipeline-Futures and Ekorn-Pipeline-Workers v0.1.1, tagged and
+  uploaded, every check passing on each commit and each tarball's tests
+  from its tag. Ekorn's and Futures' four manuals, fetched from
+  MetaCPAN's API, have their bold code and no stray `**`. MetaCPAN's API
+  didn't have Workers v0.1.1 when this was written, though CPAN's index
+  did; its tarball on CPAN, rendered with Pod::Simple, has the 2 and 19
+  leaders the roadmap counted, and no stray `**`, and Iain saw Workers
+  on MetaCPAN.
+- **The default branch:** Futures' and Workers' on GitHub was
+  `develop`, so Minilla pointed the README's CI badge at it. Iain had it
+  moved to `main`, as Ekorn's is, with each `MAINTAINING.md` corrected.
+- **Outcome:** Done when is met: no `**` is left in any manual's POD,
+  and the leaders read as bold.

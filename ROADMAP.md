@@ -41,20 +41,7 @@ dropped is deleted, and the commit that drops it names its id.
 
 ## Now
 
-### 2026-0069. Bold around code in the manuals, as POD
-
-Added 2026-11-29. **Size:** S (2). **Decisions:** none needed.
-
-Bold that starts, ends or holds code, such as
-``**`in_futures_any` became `in_futures_as_ready`.**``, reached the POD,
-and so MetaCPAN, with its `**` left in, as Iain found in
-Ekorn-Pipeline-Futures' how-to, or with the wrong text bold. Fixed in
-`scripts/manuals`, and the manuals made again, in Ekorn-Pipeline,
-Ekorn-Pipeline-Futures and Ekorn-Pipeline-Workers; DBIx-Squirrel, whose
-script is a copy, has a task. Left: the releases, Ekorn's next and a
-v0.1.1 of each of the others, and the leaders seen as bold on MetaCPAN.
-[Its record](docs/changes/2026-0069-bold-around-code.md) has the plan
-and what happened.
+None.
 
 ## Next
 
