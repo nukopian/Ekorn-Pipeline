@@ -41,28 +41,24 @@ dropped is deleted, and the commit that drops it names its id.
 
 ## Now
 
-None.
+### 2026-0069. Bold around code in the manuals, as POD
+
+Added 2026-11-29. **Size:** S (2). **Decisions:** none needed.
+
+Bold that starts, ends or holds code, such as
+``**`in_futures_any` became `in_futures_as_ready`.**``, reached the POD,
+and so MetaCPAN, with its `**` left in, as Iain found in
+Ekorn-Pipeline-Futures' how-to, or with the wrong text bold. Fixed in
+`scripts/manuals`, and the manuals made again, in Ekorn-Pipeline,
+Ekorn-Pipeline-Futures and Ekorn-Pipeline-Workers; DBIx-Squirrel, whose
+script is a copy, has a task. Left: the releases, Ekorn's next and a
+v0.1.1 of each of the others, and the leaders seen as bold on MetaCPAN.
+[Its record](docs/changes/2026-0069-bold-around-code.md) has the plan
+and what happened.
 
 ## Next
 
-### 2026-0069. Bold around code in the manuals, as POD
-
-Added 2026-11-29. **Size:** S (2).
-
-A bold leader that starts or ends with code, such as
-``**`in_futures_any` became `in_futures_as_ready`.**``, reaches the
-POD, and so MetaCPAN, with its `**` left in, as Iain found in
-Ekorn-Pipeline-Futures' how-to. The fault is `scripts/manuals`': its
-`formatted()` takes the code spans out first, then looks for `**...**`
-within each piece between them, so bold that meets a code span is
-never paired. 49 lines have it, in all six manuals: Ekorn-Pipeline's
-how-to (4) and reference (14), Futures' (6 and 4) and Workers' (2 and
-19). The fix is in the script, all three copies, with a case in
-`xt/manuals.t`, and the manuals made again; Ekorn's next release
-carries its own, and Futures and Workers each a v0.1.1. DBIx-Squirrel
-has a copy of the script, so it gets a message, as CLAUDE.md says.
-Checked by no `**` left in any manual's POD, and the converted
-leaders reading as bold on MetaCPAN.
+None.
 
 ## Later
 

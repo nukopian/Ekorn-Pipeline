@@ -545,6 +545,16 @@ job green, and this item leaves the roadmap.
   `archive/2026-0064-future-stages`. Ekorn-Pipeline's next release,
   v0.5.2, carries D18's mentions. Iain makes the PDFs himself, with
   `scripts/readme-pdf.sh`, when he wants them.
+- **After the release, 2026-11-30:** a block with `local $_ = $_` that
+  really waits at an `await` aborts the whole program, by
+  Future::AsyncAwait 0.71's panic, on Perl 5.36 to 5.44; so does a
+  `local` of another package variable, or of an element of one, but not
+  one whose scope ends before the `await`. The POD's rules for a block,
+  the reference and the how-to say so (Ekorn-Pipeline-Futures
+  63b7a2fb111172a990574c4da360759c20a85aba), for a v0.1.1.
+  `xt/local.t` tests it in child processes. `TODO.md`'s task put the test
+  in `t/`, but there a Future::AsyncAwait that keeps a `local` over an
+  `await` would stop users installing Futures.
 
 ## The documentation of Ekorn-Pipeline-Futures and Ekorn-Pipeline-Workers
 
