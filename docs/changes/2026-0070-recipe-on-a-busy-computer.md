@@ -1,6 +1,6 @@
 # 2026-0070. A Workers recipe that fails on a busy computer
 
-**Status:** shipped, unreleased
+**Status:** shipped in Ekorn-Pipeline-Workers v0.1.2
 
 **Decisions:** None.
 
@@ -44,7 +44,8 @@ is green.
   than one at a time. It prints its time too, now.
 - **Outcome:** Done when is met. All the how-to's recipes passed three
   times so, and Workers' CI passed every job (Ekorn-Pipeline-Workers
-  6b7c1980c12833ff3360a1dd5ef79e797f51d845). It ships in Workers' next
-  release.
+  6b7c1980c12833ff3360a1dd5ef79e797f51d845). It shipped in Workers
+  v0.1.2, released 2026-12-01 (Ekorn-Pipeline-Workers
+  f79a86ec840e886ce5ca3da7828f0d7b19edaa4d).
 - **Left as they are:** the how-to's other recipes that say which way is
   faster passed all four busy runs.
