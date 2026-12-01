@@ -1,6 +1,6 @@
 # 2026-0070. A Workers recipe that fails on a busy computer
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** None.
 
@@ -8,6 +8,8 @@
 (run 46607485779, attempt 2)
 
 **Started:** 2026-12-01
+
+**Finished:** 2026-12-01
 
 ## Background
 
@@ -36,3 +38,13 @@ is green.
 
 ## What happened
 
+- **Two recipes, not one:** run with twice as many busy processes as
+  the Mac has cores, "Crunch numbers on several cores" passed once
+  changed, and "Fetch, then compute" failed, saying it wasn't faster
+  than one at a time. It prints its time too, now.
+- **Outcome:** Done when is met. All the how-to's recipes passed three
+  times so, and Workers' CI passed every job (Ekorn-Pipeline-Workers
+  6b7c1980c12833ff3360a1dd5ef79e797f51d845). It ships in Workers' next
+  release.
+- **Left as they are:** the how-to's other recipes that say which way is
+  faster passed all four busy runs.
