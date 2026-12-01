@@ -3,7 +3,7 @@
 What Ekorn-Pipeline means to do, and why. [Changes](Changes) says what
 each release did, and the [README](README.md) what it is now.
 
-Last id: 2026-0069.
+Last id: 2026-0070.
 
 Items come in four groups:
 
@@ -41,7 +41,16 @@ dropped is deleted, and the commit that drops it names its id.
 
 ## Now
 
-None.
+### 2026-0070. A Workers recipe that fails on a busy computer
+
+Added 2026-12-01. **Size:** XS (1). **Decisions:** none needed.
+
+The how-to's "Crunch numbers on several cores", in
+Ekorn-Pipeline-Workers, says two workers were faster than one, which
+isn't so when no second core is free, and failed CI on macOS so. It's to
+print both times instead.
+[Its record](docs/changes/2026-0070-recipe-on-a-busy-computer.md) has
+the plan.
 
 ## Next
 
