@@ -715,3 +715,13 @@ job green, and this item leaves the roadmap.
   experiment branches became the tags `archive/2026-0065-mce-worker-stages`
   and `archive/2026-0059-worker-stages`, which it built on. Iain makes
   the PDFs himself, with `scripts/readme-pdf.sh`, when he wants them.
+- **D11 finished, 2026-12-01:** Futures is on CPAN, so Workers'
+  `cpanfile` requires it on develop, and CI's steps that installed it
+  from git, with a fixed Ekorn v0.5.1, are gone (Ekorn-Pipeline-Workers
+  4043f75bcee69eb0eae2de8627e001f6bd801b59). CI's module cache kept
+  what was installed before, so it was deleted and the run repeated: a
+  clean install takes Futures v0.1.1 from CPAN. It takes Ekorn v0.5.2,
+  not v0.5.3, for the `cpanfile`'s range; why wasn't found, and only
+  the manuals differ. The clean run passed every job but the how-to's
+  on macOS, where a recipe that expects two workers to be faster found
+  they weren't; the same job passed the run before.
